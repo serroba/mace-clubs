@@ -1,8 +1,8 @@
 // Every job that runs Garmin's toolchain runs it on the same image.
 //
 // ghcr.io/matco/connectiq-tester supplies monkeyc, monkeydo, the simulator,
-// the device files and - since v2.10.0 - the device fonts. Ten places name
-// it: five jobs in ci.yml, both e2e workflows, the nightly headroom run, the
+// the device files and - since v2.10.0 - the device fonts. Consumers include
+// the jobs in ci.yml, both e2e workflows, the nightly headroom run, the
 // release build, and the Dockerfile the Linux e2e image is built from.
 //
 // Three of those carried a comment saying to "bump the three occurrences
@@ -67,6 +67,13 @@ void describe("the Connect IQ container image", () => {
         // Without this the two assertions below pass on an empty list, and a
         // moved workflow directory would read as every job agreeing.
         assert.ok(references.length >= 8, `expected the image in several places, found ${String(references.length)}`);
+    });
+
+    it("runs the unit-test matrix on an explicitly tagged image", () => {
+        const ci = readFileSync(join(WORKFLOW_DIR, "ci.yml"), "utf8");
+        const job = ci.split(/^ {2}test:$/m)[1]?.split(/^ {2}[\w-]+:$/m)[0] ?? "";
+        assert.equal(taggedReferences("ci.yml", job).length, 1);
+        assert.doesNotMatch(job, /uses:\s*matco\/action-connectiq-tester@/);
     });
 
     it("is pinned everywhere, never :latest", () => {
