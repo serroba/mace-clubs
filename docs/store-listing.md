@@ -43,6 +43,8 @@ the gyroscope. Detected swings show live while you work and are saved with
 the activity per set and in total.
 
 Also included:
+- Guided Flow on standard builds, with 15 routines, manual movement cues
+  and automatic work and rest intervals
 - Metronome from 5 to 240 bpm, adjustable mid-workout; steady cadence or
   the classic club 4-2 pattern
 - Interval presets with work and rest, free training with explicit
@@ -90,7 +92,7 @@ watch and its 25 Hz gyroscope. On other watches it still runs, falling back to
 the accelerometer where there is no gyroscope, but the counts have not been
 checked against known-correct numbers.
 
-Five watches with 96 KB of app memory — Instinct 2, 2S, 2X, Descent G1 and Instinct Crossover — run a reduced build: no history browser, no on-watch workout editor and no Garmin Connect motion charts. The whole app does not fit in 96 KB, and before it was trimmed it did not start on them at all.
+Five watches with 96 KB of app memory — Instinct 2, 2S, 2X, Descent G1 and Instinct Crossover — run a reduced build: no Guided Flow, history browser, on-watch workout editor or Garmin Connect motion charts. The whole app does not fit in 96 KB, and before it was trimmed it did not start on them at all.
 
 - Language: English
 

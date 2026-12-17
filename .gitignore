@@ -40,3 +40,6 @@ bin/coverage/
 # The Linux simulator drops a core dump beside the driver when it crashes
 # mid-suite - 1.8MB of it, right where `git add -A` will sweep it up.
 tools/e2e/core
+
+# Personal watch routines and their build products stay off the release path.
+/private-flows/

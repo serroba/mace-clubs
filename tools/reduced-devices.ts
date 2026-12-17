@@ -58,6 +58,7 @@ export const REDUCED_EXCLUSIONS = [
     "launcherIcon",
     "setChart",
     "fullSettings",
+    "guided",
 ] as const;
 
 /** Product ids in the order the manifest lists them. */

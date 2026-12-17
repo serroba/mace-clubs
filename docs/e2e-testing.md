@@ -159,7 +159,7 @@ workflows over two device groups.
 
 `.github/workflows/e2e-linux-reduced.yml` runs the **reduced** suite over
 `instinct2`, `instinct2s`, `instinct2x` and `descentg1`. The whole app does not fit in
-96KB, so the reduced build compiles out the history browser, the on-watch
+96KB, so the reduced build compiles out Guided Flow, the history browser, the on-watch
 workout editor, motion export and calibration logging, and shortens the
 rest-options rows and the discard prompt that their older Menu2 font clips
 off a 176px screen.

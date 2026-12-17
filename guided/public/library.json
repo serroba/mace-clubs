@@ -1,0 +1,483 @@
+[
+  {
+    "name": "Mudgar",
+    "equipment": "mudgar",
+    "quantity": 1,
+    "workouts": [
+      {
+        "label": "Compass",
+        "side": "both",
+        "sets": 4,
+        "work": 60,
+        "rest": 45,
+        "summary": [
+          "1 circle each",
+          "Pause upright",
+          "Repeat"
+        ],
+        "steps": [
+          [
+            "Left 360",
+            "Two hands"
+          ],
+          [
+            "Centre",
+            "Hold one beat"
+          ],
+          [
+            "Right 360",
+            "Two hands"
+          ],
+          [
+            "Centre",
+            "Hold one beat"
+          ]
+        ]
+      },
+      {
+        "label": "Mill ladder",
+        "side": "alternate",
+        "sets": 3,
+        "work": 120,
+        "rest": 60,
+        "summary": [
+          "1 then 2 then 3",
+          "Match each side",
+          "Back to one"
+        ],
+        "steps": [
+          [
+            "One per side",
+            "Mill, park, swap"
+          ],
+          [
+            "Two per side",
+            "Park to swap"
+          ],
+          [
+            "Three per side",
+            "Park to swap"
+          ],
+          [
+            "Reset count",
+            "Begin at one"
+          ]
+        ]
+      },
+      {
+        "label": "Post and turn",
+        "side": "both",
+        "sets": 5,
+        "work": 90,
+        "rest": 45,
+        "summary": [
+          "2 left circles",
+          "Post for 2",
+          "2 right circles"
+        ],
+        "steps": [
+          [
+            "Left 360 x2",
+            "Two hands"
+          ],
+          [
+            "Upright hold",
+            "Two beats"
+          ],
+          [
+            "Right 360 x2",
+            "Two hands"
+          ],
+          [
+            "Upright hold",
+            "Two beats"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Bulava",
+    "equipment": "bulava",
+    "quantity": 1,
+    "workouts": [
+      {
+        "label": "Bookends",
+        "side": "alternate",
+        "sets": 4,
+        "work": 90,
+        "rest": 60,
+        "summary": [
+          "Mill twice",
+          "Reverse once",
+          "Park and swap"
+        ],
+        "steps": [
+          [
+            "Mill x2",
+            "Same hand"
+          ],
+          [
+            "Reverse x1",
+            "Reverse mill"
+          ],
+          [
+            "Park",
+            "Swap at rest"
+          ],
+          [
+            "Repeat",
+            "Opposite hand"
+          ]
+        ]
+      },
+      {
+        "label": "Whip pairs",
+        "side": "alternate",
+        "sets": 5,
+        "work": 60,
+        "rest": 45,
+        "summary": [
+          "2 bullwhips",
+          "Hold for 2",
+          "Swap sides"
+        ],
+        "steps": [
+          [
+            "Bullwhip x2",
+            "One hand"
+          ],
+          [
+            "Hold upright",
+            "Two beats"
+          ],
+          [
+            "Park",
+            "Swap at rest"
+          ],
+          [
+            "Bullwhip x2",
+            "Other hand"
+          ],
+          [
+            "Hold upright",
+            "Park and repeat"
+          ]
+        ]
+      },
+      {
+        "label": "Reverse wave",
+        "side": "alternate",
+        "sets": 4,
+        "work": 120,
+        "rest": 60,
+        "summary": [
+          "3 reverse mills",
+          "1 regular mill",
+          "Both sides"
+        ],
+        "steps": [
+          [
+            "Reverse x3",
+            "Same hand"
+          ],
+          [
+            "Mill x1",
+            "Return upright"
+          ],
+          [
+            "Park",
+            "Change hands"
+          ],
+          [
+            "Mirror",
+            "Same counts"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Two clubs",
+    "equipment": "clubs",
+    "quantity": 2,
+    "workouts": [
+      {
+        "label": "Clock hands",
+        "side": "both",
+        "sets": 4,
+        "work": 60,
+        "rest": 30,
+        "summary": [
+          "Left mill x2",
+          "Right mill x2",
+          "Hold both still"
+        ],
+        "steps": [
+          [
+            "Left mill x2",
+            "Right at rest"
+          ],
+          [
+            "Right mill x2",
+            "Left at rest"
+          ],
+          [
+            "Both upright",
+            "Two beats"
+          ]
+        ]
+      },
+      {
+        "label": "Gatekeeper",
+        "side": "both",
+        "sets": 4,
+        "work": 90,
+        "rest": 45,
+        "summary": [
+          "1 cast per arm",
+          "2 casts per arm",
+          "Reset together"
+        ],
+        "steps": [
+          [
+            "Left then R",
+            "One shield cast"
+          ],
+          [
+            "Left then R",
+            "Two casts each"
+          ],
+          [
+            "Both upright",
+            "Reset count"
+          ]
+        ]
+      },
+      {
+        "label": "Split duties",
+        "side": "both",
+        "sets": 3,
+        "work": 120,
+        "rest": 60,
+        "summary": [
+          "Left casts",
+          "Right mills",
+          "Swap duties"
+        ],
+        "steps": [
+          [
+            "Left cast x2",
+            "Right at rest"
+          ],
+          [
+            "Right mill x2",
+            "Left at rest"
+          ],
+          [
+            "Right cast x2",
+            "Left at rest"
+          ],
+          [
+            "Left mill x2",
+            "Right at rest"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Single club",
+    "equipment": "clubs",
+    "quantity": 1,
+    "workouts": [
+      {
+        "label": "Cast ladder",
+        "side": "both",
+        "sets": 3,
+        "work": 90,
+        "rest": 45,
+        "summary": [
+          "Shield casts",
+          "1, 2, 3, 2, 1",
+          "Pause each rung"
+        ],
+        "steps": [
+          [
+            "One cast",
+            "Two hands"
+          ],
+          [
+            "Two casts",
+            "Pause upright"
+          ],
+          [
+            "Three casts",
+            "Pause upright"
+          ],
+          [
+            "Two casts",
+            "Restart at one"
+          ]
+        ]
+      },
+      {
+        "label": "Side by side",
+        "side": "alternate",
+        "sets": 4,
+        "work": 90,
+        "rest": 45,
+        "summary": [
+          "2 mills + cast",
+          "Park and swap",
+          "Match the count"
+        ],
+        "steps": [
+          [
+            "Two mills",
+            "One hand"
+          ],
+          [
+            "Shield cast",
+            "Same side"
+          ],
+          [
+            "Park",
+            "Swap at rest"
+          ],
+          [
+            "Mirror",
+            "Other hand"
+          ]
+        ]
+      },
+      {
+        "label": "Steady post",
+        "side": "alternate",
+        "sets": 5,
+        "work": 60,
+        "rest": 30,
+        "summary": [
+          "Mill then hold",
+          "Count 3 beats",
+          "Change hands"
+        ],
+        "steps": [
+          [
+            "One mill",
+            "Finish upright"
+          ],
+          [
+            "Still hold",
+            "Three beats"
+          ],
+          [
+            "Park",
+            "Change hands"
+          ],
+          [
+            "Mirror",
+            "Same hold"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Mace",
+    "equipment": "mace",
+    "quantity": 1,
+    "workouts": [
+      {
+        "label": "Even turns",
+        "side": "both",
+        "sets": 4,
+        "work": 90,
+        "rest": 45,
+        "summary": [
+          "2 left 360s",
+          "2 right 360s",
+          "Pause at centre"
+        ],
+        "steps": [
+          [
+            "Left 360 x2",
+            "Two hands"
+          ],
+          [
+            "Centre",
+            "Settle upright"
+          ],
+          [
+            "Right 360 x2",
+            "Two hands"
+          ],
+          [
+            "Centre",
+            "Reset and repeat"
+          ]
+        ]
+      },
+      {
+        "label": "Pendulum",
+        "side": "both",
+        "sets": 3,
+        "work": 120,
+        "rest": 60,
+        "summary": [
+          "10-to-2 x4",
+          "Hold for 2",
+          "Reverse lead"
+        ],
+        "steps": [
+          [
+            "10-to-2 x4",
+            "Left lead"
+          ],
+          [
+            "Centre hold",
+            "Two beats"
+          ],
+          [
+            "10-to-2 x4",
+            "Right lead"
+          ],
+          [
+            "Centre hold",
+            "Two beats"
+          ]
+        ]
+      },
+      {
+        "label": "Orbit mix",
+        "side": "both",
+        "sets": 5,
+        "work": 90,
+        "rest": 45,
+        "summary": [
+          "1 left 360",
+          "10-to-2 x2",
+          "1 right 360"
+        ],
+        "steps": [
+          [
+            "Left 360",
+            "Return to centre"
+          ],
+          [
+            "10-to-2 x2",
+            "One each way"
+          ],
+          [
+            "Right 360",
+            "Return to centre"
+          ],
+          [
+            "Reset",
+            "Pause upright"
+          ]
+        ]
+      }
+    ]
+  }
+]

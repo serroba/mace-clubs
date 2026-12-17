@@ -293,6 +293,10 @@ class MaceClubsView extends WatchUi.View {
         WatchUi.requestUpdate();
     }
 
+    function isResting() as Boolean {
+        return isFreeResting() || _lastPhase == Intervals.PHASE_REST;
+    }
+
     function isFreeResting() as Boolean {
         return plan == null && freePhase == FreeTraining.PHASE_REST;
     }
@@ -355,11 +359,11 @@ class MaceClubsView extends WatchUi.View {
         if (p == null || !workout.isStarted() || paused) {
             return;
         }
-        var info = Activity.getActivityInfo();
-        if (info == null || info.timerTime == null) {
+        var now = timerReading();
+        if (now == null) {
             return;
         }
-        var s = p.stateAt(info.timerTime as Number);
+        var s = p.stateAt(now);
         var phase = s[:phase] as Number;
         var set = s[:set] as Number;
         var remaining = s[:remaining] as Number;
@@ -407,12 +411,18 @@ class MaceClubsView extends WatchUi.View {
         }
     }
 
-    private function activityTimerMs() as Number {
+    // Missing FIT data must never rewind a running plan to the first set.
+    function timerReading() as Number? {
         var info = Activity.getActivityInfo();
         if (info != null && info.timerTime != null) {
             return info.timerTime as Number;
         }
-        return 0;
+        return null;
+    }
+
+    function activityTimerMs() as Number {
+        var now = timerReading();
+        return now == null ? 0 : now;
     }
 
     // Seconds spent in the current free-training phase so far. Live, not the

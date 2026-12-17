@@ -33,6 +33,7 @@ on:
   pull_request:
     paths: &ui-paths
       - "source/**" # the app itself
+      - "guided/public/**" # bundled routines
       - "resources/**" # strings, drawables, layouts
       - "manifest.xml" # target devices and permissions
       - "*.jungle" # what gets compiled in, and which devices are reduced

@@ -51,7 +51,7 @@ been checked against known-correct numbers. Contributing a recording from your
 own watch is the thing that changes that — see
 [CONTRIBUTING.md](CONTRIBUTING.md#calibration-recordings).
 
-Five watches with 96 KB of app memory — Instinct 2, 2S, 2X, Descent G1 and Instinct Crossover — run a reduced build: no history browser, no on-watch workout editor and no Garmin Connect motion charts. The whole app does not fit in 96 KB, and before it was trimmed it did not start on them at all.
+Five watches with 96 KB of app memory — Instinct 2, 2S, 2X, Descent G1 and Instinct Crossover — run a reduced build: no Guided Flow, history browser, on-watch workout editor or Garmin Connect motion charts. The whole app does not fit in 96 KB, and before it was trimmed it did not start on them at all.
 
 ## What it does
 
@@ -59,6 +59,11 @@ Five watches with 96 KB of app memory — Instinct 2, 2S, 2X, Descent G1 and Ins
 with tone and vibration cues and an accent on the first beat of each loop. For
 the bulava combo it calls the whole sequence: a pulse on each movement change,
 a double pulse on the hand switch.
+
+**Guided Flow.** From Free training press UP to browse 15 routines for
+mace, one or two clubs, bulava and mudgar. Review the movement cards before
+starting. During work, SELECT advances the reminder while the interval
+timer runs. See [the controls](docs/training-reference.md#guided-flow).
 
 **Runs the session.** Interval presets with work and rest, free training with
 explicit work/rest phases, a custom shape set from the phone or the watch, and
@@ -89,7 +94,7 @@ for what your wrist did, not estimates of tendon force, and
 
 | Button | Idle | Recording | Paused |
 |---|---|---|---|
-| SELECT | Start workout | Free/Rep mode: switch work/rest | Save & exit |
+| SELECT | Start workout | Guided: next cue · Free/Rep: switch work/rest | Save & exit |
 | BACK | Quit | Pause | Resume (unless finished) |
 | UP / DOWN | Choose workout preset | Tempo ±5 bpm; Rep mode: count ±1 | Browse sets |
 | MENU | Settings | Free/Rep rest: movement/side/equipment/discard menu; otherwise discard and return home | Discard and return home |

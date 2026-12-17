@@ -1,5 +1,7 @@
 project.manifest = manifest.xml
-base.sourcePath = source
+# Only standard watches include the guided player and its public catalogue.
+base.sourcePath = source;guided/public/source
+base.resourcePath = resources;guided/public/resources
 # The one build that compiles MaceClubsApp's memory probe in, for
 # tools/memory-headroom.ts. Everything else in the repo excludes
 # `memoryProbe` and keeps the no-op twin, so two println calls never reach a
@@ -9,9 +11,19 @@ base.sourcePath = source
 # monkey.jungle: the five 96KB watches ship a reduced build, and measuring
 # the full one there would report headroom no owner has.
 BASE_EXCLUDES = offscreenRender;swingTuning
-base.excludeAnnotations = $(BASE_EXCLUDES);noMemoryProbe;noSwingDebug;noHistory;noCustomWorkout;noMotionExport;noMenuLabelPrefix;noLauncherIcon;noSetChart;noFullSettings
-descentg1.excludeAnnotations = $(BASE_EXCLUDES);noMemoryProbe;swingDebug;history;customWorkout;motionExport;menuLabelPrefix;launcherIcon;setChart;fullSettings
-instinct2.excludeAnnotations = $(BASE_EXCLUDES);noMemoryProbe;swingDebug;history;customWorkout;motionExport;menuLabelPrefix;launcherIcon;setChart;fullSettings
-instinct2s.excludeAnnotations = $(BASE_EXCLUDES);noMemoryProbe;swingDebug;history;customWorkout;motionExport;menuLabelPrefix;launcherIcon;setChart;fullSettings
-instinct2x.excludeAnnotations = $(BASE_EXCLUDES);noMemoryProbe;swingDebug;history;customWorkout;motionExport;menuLabelPrefix;launcherIcon;setChart;fullSettings
-instinctcrossover.excludeAnnotations = $(BASE_EXCLUDES);noMemoryProbe;swingDebug;history;customWorkout;motionExport;menuLabelPrefix;launcherIcon;setChart;fullSettings
+base.excludeAnnotations = $(BASE_EXCLUDES);noMemoryProbe;noSwingDebug;noHistory;noCustomWorkout;noMotionExport;noMenuLabelPrefix;noLauncherIcon;noSetChart;noFullSettings;standardEntry
+descentg1.excludeAnnotations = $(BASE_EXCLUDES);noMemoryProbe;swingDebug;history;customWorkout;motionExport;menuLabelPrefix;launcherIcon;setChart;fullSettings;guided
+descentg1.sourcePath = source
+descentg1.resourcePath = resources
+instinct2.excludeAnnotations = $(BASE_EXCLUDES);noMemoryProbe;swingDebug;history;customWorkout;motionExport;menuLabelPrefix;launcherIcon;setChart;fullSettings;guided
+instinct2.sourcePath = source
+instinct2.resourcePath = resources
+instinct2s.excludeAnnotations = $(BASE_EXCLUDES);noMemoryProbe;swingDebug;history;customWorkout;motionExport;menuLabelPrefix;launcherIcon;setChart;fullSettings;guided
+instinct2s.sourcePath = source
+instinct2s.resourcePath = resources
+instinct2x.excludeAnnotations = $(BASE_EXCLUDES);noMemoryProbe;swingDebug;history;customWorkout;motionExport;menuLabelPrefix;launcherIcon;setChart;fullSettings;guided
+instinct2x.sourcePath = source
+instinct2x.resourcePath = resources
+instinctcrossover.excludeAnnotations = $(BASE_EXCLUDES);noMemoryProbe;swingDebug;history;customWorkout;motionExport;menuLabelPrefix;launcherIcon;setChart;fullSettings;guided
+instinctcrossover.sourcePath = source
+instinctcrossover.resourcePath = resources

@@ -31,9 +31,9 @@ class MaceClubsApp extends Application.AppBase {
     // and compiles to a .prg identical to the one before the probe existed.
     (:noMemoryProbe)
     function getInitialView() as [Views] or [Views, InputDelegates] {
-        var view = new MaceClubsView();
+        var view = Startup.makeView();
         _view = view;
-        return [view, new MaceClubsDelegate(view)];
+        return [view, Startup.makeDelegate(view)];
     }
 
     // The same thing, plus what the app has left on either side of building
@@ -49,9 +49,9 @@ class MaceClubsApp extends Application.AppBase {
     (:memoryProbe)
     function getInitialView() as [Views] or [Views, InputDelegates] {
         reportMemory("entry");
-        var view = new MaceClubsView();
+        var view = Startup.makeView();
         _view = view;
-        var delegate = new MaceClubsDelegate(view);
+        var delegate = Startup.makeDelegate(view);
         reportMemory("ready");
         reportPeak();
         return [view, delegate];
@@ -89,5 +89,16 @@ class MaceClubsApp extends Application.AppBase {
                 [stage, stats.totalMemory, stats.usedMemory, stats.freeMemory]
             )
         );
+    }
+}
+
+(:standardEntry)
+module Startup {
+    function makeView() as MaceClubsView {
+        return new MaceClubsView();
+    }
+
+    function makeDelegate(view as MaceClubsView) as MaceClubsDelegate {
+        return new MaceClubsDelegate(view);
     }
 }

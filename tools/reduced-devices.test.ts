@@ -187,6 +187,20 @@ void describe("the real jungles", () => {
         }
     });
 
+    it("keep personal data out of public builds and all catalogues off reduced watches", () => {
+        for (const { name, wired } of jungles) {
+            const config = read(name);
+            assert.doesNotMatch(config, /private-flows|training-notes/);
+            const lines = new Set(config.split("\n"));
+            assert.ok(lines.has("base.sourcePath = source;guided/public/source"));
+            assert.ok(lines.has("base.resourcePath = resources;guided/public/resources"));
+            for (const device of wired.keys()) {
+                assert.ok(lines.has(`${device}.sourcePath = source`), `${name}: ${device} source path`);
+                assert.ok(lines.has(`${device}.resourcePath = resources`), `${name}: ${device} resources`);
+            }
+        }
+    });
+
     it("give every reduced device the whole exclusion set", () => {
         // What launcherIcon being absent from REDUCED_EXCLUSIONS hid: the
         // jungles excluded it, the check did not ask for it, so the next
