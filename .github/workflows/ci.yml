@@ -156,6 +156,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - name: Verify public workout catalogue
+        run: python3 guided/compile_library.py --check
       - name: Validate XML files
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q libxml2-utils
@@ -439,7 +441,7 @@ jobs:
           # shellcheck disable=SC2016  # $(BASE_EXCLUDES) is jungle syntax to
           # match literally, not a shell expansion to perform.
           rest=$(sed -n 's/^base\.excludeAnnotations = \$(BASE_EXCLUDES);//p' monkey.jungle)
-          printf 'project.manifest = manifest.xml\nbase.sourcePath = bin/coverage\nbase.excludeAnnotations = %s;%s\n' "$base" "$rest" > monkey.jungle
+          printf 'project.manifest = manifest.xml\nbase.sourcePath = bin/coverage;guided/public/source\nbase.resourcePath = resources;guided/public/resources\nbase.excludeAnnotations = %s;%s\n' "$base" "$rest" > monkey.jungle
           # tester.sh gives the simulator a flat `sleep 5` and no retry, so a
           # simulator that segfaults on launch fails this job on code that is
           # fine - which is what happened on main, with

@@ -1,5 +1,7 @@
 project.manifest = manifest.xml
-base.sourcePath = source
+# Only standard watches include the guided player and its public catalogue.
+base.sourcePath = source;guided/public/source
+base.resourcePath = resources;guided/public/resources
 # Same as monkey.local.jungle, minus the swingTuning exclusion - this is the
 # only jungle that actually compiles SwingTuningSearch.mc's grid search.
 # Run via `make tuning-search`, not part of any routine test run.
@@ -11,12 +13,22 @@ BASE_EXCLUDES = noOffscreenRender
 # other device's 128KB or more; the app grew past that in v0.13.4 and has
 # since failed with an Out Of Memory Error inside getInitialView(), before
 # drawing a frame, on the most-installed watch we ship. Every build excludes
-# the noSwingDebug stubs and keeps the real path; those three devices swap
-# which side is compiled. Keep the three jungles in step - a device that
+# the noSwingDebug stubs and keeps the real path; the five reduced devices swap
+# which side is compiled. Keep all jungles in step - a device that
 # builds here and not there is a device nobody runs.
-base.excludeAnnotations = $(BASE_EXCLUDES);memoryProbe;noSwingDebug;noHistory;noCustomWorkout;noMotionExport;noMenuLabelPrefix;noLauncherIcon;noSetChart;noFullSettings
-descentg1.excludeAnnotations = $(BASE_EXCLUDES);memoryProbe;swingDebug;history;customWorkout;motionExport;menuLabelPrefix;launcherIcon;setChart;fullSettings
-instinct2.excludeAnnotations = $(BASE_EXCLUDES);memoryProbe;swingDebug;history;customWorkout;motionExport;menuLabelPrefix;launcherIcon;setChart;fullSettings
-instinct2s.excludeAnnotations = $(BASE_EXCLUDES);memoryProbe;swingDebug;history;customWorkout;motionExport;menuLabelPrefix;launcherIcon;setChart;fullSettings
-instinct2x.excludeAnnotations = $(BASE_EXCLUDES);memoryProbe;swingDebug;history;customWorkout;motionExport;menuLabelPrefix;launcherIcon;setChart;fullSettings
-instinctcrossover.excludeAnnotations = $(BASE_EXCLUDES);memoryProbe;swingDebug;history;customWorkout;motionExport;menuLabelPrefix;launcherIcon;setChart;fullSettings
+base.excludeAnnotations = $(BASE_EXCLUDES);memoryProbe;noSwingDebug;noHistory;noCustomWorkout;noMotionExport;noMenuLabelPrefix;noLauncherIcon;noSetChart;noFullSettings;standardEntry
+descentg1.excludeAnnotations = $(BASE_EXCLUDES);memoryProbe;swingDebug;history;customWorkout;motionExport;menuLabelPrefix;launcherIcon;setChart;fullSettings;guided
+descentg1.sourcePath = source
+descentg1.resourcePath = resources
+instinct2.excludeAnnotations = $(BASE_EXCLUDES);memoryProbe;swingDebug;history;customWorkout;motionExport;menuLabelPrefix;launcherIcon;setChart;fullSettings;guided
+instinct2.sourcePath = source
+instinct2.resourcePath = resources
+instinct2s.excludeAnnotations = $(BASE_EXCLUDES);memoryProbe;swingDebug;history;customWorkout;motionExport;menuLabelPrefix;launcherIcon;setChart;fullSettings;guided
+instinct2s.sourcePath = source
+instinct2s.resourcePath = resources
+instinct2x.excludeAnnotations = $(BASE_EXCLUDES);memoryProbe;swingDebug;history;customWorkout;motionExport;menuLabelPrefix;launcherIcon;setChart;fullSettings;guided
+instinct2x.sourcePath = source
+instinct2x.resourcePath = resources
+instinctcrossover.excludeAnnotations = $(BASE_EXCLUDES);memoryProbe;swingDebug;history;customWorkout;motionExport;menuLabelPrefix;launcherIcon;setChart;fullSettings;guided
+instinctcrossover.sourcePath = source
+instinctcrossover.resourcePath = resources

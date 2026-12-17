@@ -17,7 +17,7 @@ export PATH := $(JAVA_PATH)$(PATH)
 
 .PHONY: quality check pre-commit install-hooks doctor tools-check tool-resolver-test manifest-check xml fit-schema format format-check lint build test-build simulator-test tuning-search coverage coverage-e2e coverage-all e2e-image e2e-image-if-missing e2e-docker e2e-file clean brand-assets release-docs release-shots release-assets release-check
 
-check: doctor tools-check xml fit-schema format-check lint build test-build
+check: doctor library-check tools-check xml fit-schema format-check lint build test-build
 
 pre-commit:
 	bash tools/pre_commit.sh
@@ -94,8 +94,17 @@ tuning-search: $(DEVELOPER_KEY) | $(BIN_DIR)
 # simulator (starting it if needed), and print the report. `source` is
 # passed explicitly so stale instrumented copies under build/ or tmp/ are
 # never swept into the build.
-coverage: $(DEVELOPER_KEY) | $(BIN_DIR)
-	"$(RAFIKI)" coverage test -d $(DEVICE) -y $(DEVELOPER_KEY) --start-simulator source
+# Rafiki moves its jungle under bin/coverage and rewrites the manifest,
+# but copies additional source and resource paths verbatim. Keep those
+# paths relative to the generated jungle, including on reduced watches.
+COVERAGE_INPUT := $(BIN_DIR)/coverage-input.jungle
+$(COVERAGE_INPUT): monkey.jungle Makefile | $(BIN_DIR)
+	sed -e 's|;guided/public/source|;../../guided/public/source|' \
+		-e 's|resourcePath = resources|resourcePath = ../../resources|' \
+		-e 's|;guided/public/resources|;../../guided/public/resources|' $< > $@
+
+coverage: $(DEVELOPER_KEY) $(COVERAGE_INPUT) | $(BIN_DIR)
+	"$(RAFIKI)" coverage test --jungle $(COVERAGE_INPUT) -d $(DEVICE) -y $(DEVELOPER_KEY) --start-simulator source
 
 # What the e2e suite covers, which the unit figure above cannot see.
 #
@@ -117,8 +126,8 @@ coverage: $(DEVELOPER_KEY) | $(BIN_DIR)
 # The suite drives one device (DEVICE), not thirteen: the annotations differ
 # per device but the function bodies do not, so a second device would re-cover
 # the same ids more slowly. Takes as long as the e2e suite does.
-coverage-e2e: $(DEVELOPER_KEY) | $(BIN_DIR)
-	"$(RAFIKI)" coverage instrument source
+coverage-e2e: $(DEVELOPER_KEY) $(COVERAGE_INPUT) | $(BIN_DIR)
+	"$(RAFIKI)" coverage instrument --jungle $(COVERAGE_INPUT) source
 	"$(MONKEYC)" -f $(BIN_DIR)/coverage/coverage.jungle -d $(DEVICE) \
 		-o $(BIN_DIR)/mace-clubs-cov.prg -y $(DEVELOPER_KEY)
 	$(RM) $(BIN_DIR)/coverage-e2e.log
@@ -133,8 +142,8 @@ coverage-e2e: $(DEVELOPER_KEY) | $(BIN_DIR)
 # One instrument step feeds both, because the function ids have to mean the
 # same thing in both logs - re-instrumenting between them would renumber
 # everything and the union would be nonsense.
-coverage-all: $(DEVELOPER_KEY) | $(BIN_DIR)
-	"$(RAFIKI)" coverage instrument source
+coverage-all: $(DEVELOPER_KEY) $(COVERAGE_INPUT) | $(BIN_DIR)
+	"$(RAFIKI)" coverage instrument --jungle $(COVERAGE_INPUT) source
 	"$(MONKEYC)" -f $(BIN_DIR)/coverage/coverage.jungle -d $(DEVICE) \
 		-o $(BIN_DIR)/mace-clubs-cov-test.prg -y $(DEVELOPER_KEY) --unit-test
 	@# monkeydo does not start a simulator and says "Unable to connect" when
@@ -258,3 +267,18 @@ release-check:
 
 clean:
 	$(RM) $(BIN_DIR)/mace-clubs.prg $(BIN_DIR)/mace-clubs-test.prg
+
+# Personal binaries never overwrite a release or its test program.
+.PHONY: guided-build guided-test-build guided-test
+guided-build guided-test-build: $(DEVELOPER_KEY) private-flows/library.json
+	python3 guided/compile_library.py --personal
+	mkdir -p private-flows/bin
+	"$(MONKEYC)" -f 'monkey.local.jungle;guided.jungle' -d $(DEVICE) -y $(DEVELOPER_KEY) \
+		-o private-flows/bin/$(DEVICE)$(if $(filter guided-test-build,$@),-test).prg $(if $(filter guided-test-build,$@),--unit-test)
+
+guided-test: guided-test-build
+	"$(MONKEYDO)" private-flows/bin/$(DEVICE)-test.prg $(DEVICE) -t
+
+.PHONY: library-check
+library-check:
+	python3 guided/compile_library.py --check

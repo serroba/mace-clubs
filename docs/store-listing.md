@@ -1,7 +1,7 @@
 # Connect IQ Store listing — DRAFT (review before submitting)
 
 <!-- generated:upload -->
-Upload file: `mace-clubs.iq` from the v0.19.0 GitHub release.
+Upload file: `mace-clubs.iq` from the v0.19.1 GitHub release.
 <!-- /generated:upload -->
 
 Note: the store renders these fields as plain text — no markdown emphasis.
@@ -43,6 +43,8 @@ the gyroscope. Detected swings show live while you work and are saved with
 the activity per set and in total.
 
 Also included:
+- Guided Flow on standard builds, with 15 routines, manual movement cues
+  and automatic work and rest intervals
 - Metronome from 5 to 240 bpm, adjustable mid-workout; steady cadence or
   the classic club 4-2 pattern
 - Interval presets with work and rest, free training with explicit
@@ -62,10 +64,9 @@ Also included:
   for private offline swing analysis
 
 <!-- generated:whatsnew -->
-## What's new — v0.19.0
+## What's new — v0.19.1
 
-- Switch equipment during rest in Free or Rep mode and keep all your sets in one activity.
-- On Instinct 2, 2S, 2X, Instinct Crossover and Descent G1, a shorter Settings menu prevents crashes. You can still change the remaining settings in Garmin Connect.
+- On supported watches, choose from 15 Guided Flow routines, preview the moves and advance each cue at your own pace.
 <!-- /generated:whatsnew -->
 
 ## Icon
@@ -90,7 +91,7 @@ watch and its 25 Hz gyroscope. On other watches it still runs, falling back to
 the accelerometer where there is no gyroscope, but the counts have not been
 checked against known-correct numbers.
 
-Five watches with 96 KB of app memory — Instinct 2, 2S, 2X, Descent G1 and Instinct Crossover — run a reduced build: no history browser, no on-watch workout editor and no Garmin Connect motion charts. The whole app does not fit in 96 KB, and before it was trimmed it did not start on them at all.
+Five watches with 96 KB of app memory — Instinct 2, 2S, 2X, Descent G1 and Instinct Crossover — run a reduced build: no Guided Flow, history browser, on-watch workout editor or Garmin Connect motion charts. The whole app does not fit in 96 KB, and before it was trimmed it did not start on them at all.
 
 - Language: English
 
@@ -106,3 +107,4 @@ manifest.json lists which of the below still need a hand capture and why.
 5. Challenge screen — swing count in place of rounds
 6. Paused summary — sets, L/R balance, per-set line
 7. History list — saved sessions with dates and scores
+8. Guided Flow equipment group, workout selection and sequence review on supported watches

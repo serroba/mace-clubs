@@ -1,0 +1,4 @@
+# Personal builds replace both catalogue paths. Reduced watches still use
+# their explicit source and resource paths from monkey.local.jungle.
+base.sourcePath = source;private-flows/generated/source
+base.resourcePath = resources;private-flows/generated/resources

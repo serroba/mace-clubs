@@ -35,6 +35,41 @@ values, while Garmin Connect accepts any value from 0–999. UP/DOWN adds or
 removes one rep while working, before SELECT commits that corrected count to the
 set summary and the FIT lap.
 
+## Guided Flow
+
+On standard watches, press UP from Free training to reach Mace. Continue
+with UP or DOWN to choose Single club, Two clubs, Bulava or Mudgar. On
+touch devices, swipe to browse. The five 96 KB models keep their existing
+preset list.
+
+| Group | Routines |
+|---|---|
+| Mace | Even turns, Pendulum, Orbit mix |
+| Single club | Cast ladder, Side by side, Steady post |
+| Two clubs | Clock hands, Gatekeeper, Split duties |
+| Bulava | Bookends, Whip pairs, Reverse wave |
+| Mudgar | Compass, Mill ladder, Post and turn |
+
+1. SELECT opens a group. Browse the routines with UP/DOWN. Each shows the
+   starting tempo, set count, work and rest durations. A star after bpm
+   means the watch supplies the starting tempo.
+2. SELECT opens review. Read the three-line reminder or step through
+   the individual cards with UP/DOWN. The last line of a card previews
+   the next movement. BACK goes up one level.
+3. SELECT from review starts the countdown. Repeat the sequence during
+   each work interval. The metronome sets the rhythm. The cues advance
+   manually, independently of swing counts. Leave the overview visible
+   for hands-free practice or use SELECT for the next card.
+4. During work, UP/DOWN adjust tempo. In rest they browse the cards.
+   Each new interval returns to the overview. BACK pauses and resumes.
+   SELECT while paused saves.
+
+The guide uses the selected equipment's configured weight and records
+each work interval as Flow / other. Changing cards never starts a new
+lap. For example, Orbit mix repeats one left 360, two 10-to-2 swings
+and one right 360 for 90 seconds. There are five sets with 45 seconds
+between them.
+
 ## Tempo
 
 The metronome covers 5-240 bpm and starts wherever the chosen preset puts it,

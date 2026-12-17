@@ -50,7 +50,7 @@ class MaceClubsDelegate extends WatchUi.BehaviorDelegate {
         return handleSelect();
     }
 
-    private function handleSelect() as Boolean {
+    function handleSelect() as Boolean {
         if (_view.paused) {
             _view.metronome.stop();
             _view.finishWorkout();
@@ -80,7 +80,7 @@ class MaceClubsDelegate extends WatchUi.BehaviorDelegate {
         if (_view.paused) {
             _view.paused = false;
             _view.workout.resume();
-            if (!_view.isFreeResting() && !_view.isRepMode()) {
+            if (!_view.isResting() && !_view.isRepMode()) {
                 _view.metronome.start();
             }
             WatchUi.requestUpdate();
