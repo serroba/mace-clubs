@@ -1,7 +1,7 @@
 # Connect IQ Store listing — DRAFT (review before submitting)
 
 <!-- generated:upload -->
-Upload file: `mace-clubs.iq` from the v0.19.0 GitHub release.
+Upload file: `mace-clubs.iq` from the v0.19.1 GitHub release.
 <!-- /generated:upload -->
 
 Note: the store renders these fields as plain text — no markdown emphasis.
@@ -64,10 +64,9 @@ Also included:
   for private offline swing analysis
 
 <!-- generated:whatsnew -->
-## What's new — v0.19.0
+## What's new — v0.19.1
 
-- Switch equipment during rest in Free or Rep mode and keep all your sets in one activity.
-- On Instinct 2, 2S, 2X, Instinct Crossover and Descent G1, a shorter Settings menu prevents crashes. You can still change the remaining settings in Garmin Connect.
+- On supported watches, choose from 15 Guided Flow routines, preview the moves and advance each cue at your own pace.
 <!-- /generated:whatsnew -->
 
 ## Icon
@@ -108,3 +107,4 @@ manifest.json lists which of the below still need a hand capture and why.
 5. Challenge screen — swing count in place of rounds
 6. Paused summary — sets, L/R balance, per-set line
 7. History list — saved sessions with dates and scores
+8. Guided Flow equipment group, workout selection and sequence review on supported watches

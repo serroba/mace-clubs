@@ -1,0 +1,143 @@
+{
+  "version": "0.19.1",
+  "captured_at": "2026-12-17T22:27:21.833Z",
+  "devices": {
+    "instinct3solar45mm": [
+      {
+        "shot": "01-start-screen",
+        "listingItem": 1,
+        "file": "docs/store-assets/v0.19.1/instinct3solar45mm/01-start-screen.png",
+        "bytes": 7693
+      },
+      {
+        "shot": "02-equipment-picker",
+        "listingItem": 2,
+        "file": "docs/store-assets/v0.19.1/instinct3solar45mm/02-equipment-picker.png",
+        "bytes": 7945
+      },
+      {
+        "shot": "03-movement-picker",
+        "listingItem": 2,
+        "file": "docs/store-assets/v0.19.1/instinct3solar45mm/03-movement-picker.png",
+        "bytes": 7714
+      },
+      {
+        "shot": "04-work-screen",
+        "listingItem": 3,
+        "file": "docs/store-assets/v0.19.1/instinct3solar45mm/04-work-screen.png",
+        "bytes": 7200
+      },
+      {
+        "shot": "05-rest-screen",
+        "listingItem": 3,
+        "file": "docs/store-assets/v0.19.1/instinct3solar45mm/05-rest-screen.png",
+        "bytes": 7483
+      },
+      {
+        "shot": "06-paused-summary",
+        "listingItem": 6,
+        "file": "docs/store-assets/v0.19.1/instinct3solar45mm/06-paused-summary.png",
+        "bytes": 7683
+      }
+    ],
+    "fenix7": [
+      {
+        "shot": "01-start-screen",
+        "listingItem": 1,
+        "file": "docs/store-assets/v0.19.1/fenix7/01-start-screen.png",
+        "bytes": 21189
+      },
+      {
+        "shot": "02-equipment-picker",
+        "listingItem": 2,
+        "file": "docs/store-assets/v0.19.1/fenix7/02-equipment-picker.png",
+        "bytes": 20566
+      },
+      {
+        "shot": "03-movement-picker",
+        "listingItem": 2,
+        "file": "docs/store-assets/v0.19.1/fenix7/03-movement-picker.png",
+        "bytes": 20170
+      },
+      {
+        "shot": "04-work-screen",
+        "listingItem": 3,
+        "file": "docs/store-assets/v0.19.1/fenix7/04-work-screen.png",
+        "bytes": 21068
+      },
+      {
+        "shot": "05-rest-screen",
+        "listingItem": 3,
+        "file": "docs/store-assets/v0.19.1/fenix7/05-rest-screen.png",
+        "bytes": 21442
+      },
+      {
+        "shot": "06-paused-summary",
+        "listingItem": 6,
+        "file": "docs/store-assets/v0.19.1/fenix7/06-paused-summary.png",
+        "bytes": 21905
+      }
+    ],
+    "venu3": [
+      {
+        "shot": "01-start-screen",
+        "listingItem": 1,
+        "file": "docs/store-assets/v0.19.1/venu3/01-start-screen.png",
+        "bytes": 38204
+      },
+      {
+        "shot": "02-equipment-picker",
+        "listingItem": 2,
+        "file": "docs/store-assets/v0.19.1/venu3/02-equipment-picker.png",
+        "bytes": 40466
+      },
+      {
+        "shot": "03-movement-picker",
+        "listingItem": 2,
+        "file": "docs/store-assets/v0.19.1/venu3/03-movement-picker.png",
+        "bytes": 38497
+      },
+      {
+        "shot": "04-work-screen",
+        "listingItem": 3,
+        "file": "docs/store-assets/v0.19.1/venu3/04-work-screen.png",
+        "bytes": 37751
+      },
+      {
+        "shot": "05-rest-screen",
+        "listingItem": 3,
+        "file": "docs/store-assets/v0.19.1/venu3/05-rest-screen.png",
+        "bytes": 38230
+      },
+      {
+        "shot": "06-paused-summary",
+        "listingItem": 6,
+        "file": "docs/store-assets/v0.19.1/venu3/06-paused-summary.png",
+        "bytes": 42023
+      },
+      {
+        "shot": "07-guided-group",
+        "listingItem": 8,
+        "file": "docs/store-assets/v0.19.1/venu3/07-guided-group.png",
+        "bytes": 40004
+      },
+      {
+        "shot": "08-guided-selection",
+        "listingItem": 8,
+        "file": "docs/store-assets/v0.19.1/venu3/08-guided-selection.png",
+        "bytes": 40218
+      },
+      {
+        "shot": "09-guided-review",
+        "listingItem": 8,
+        "file": "docs/store-assets/v0.19.1/venu3/09-guided-review.png",
+        "bytes": 42655
+      }
+    ]
+  },
+  "manual_still_required": {
+    "4": "Combo work screen - needs the bulava implement and the Combo movement selected",
+    "5": "Challenge screen - needs a Challenge preset chosen on the idle screen",
+    "7": "History list - needs saved sessions, which a fresh simulator has none of"
+  }
+}
