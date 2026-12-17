@@ -49,4 +49,7 @@ while read -r _local_ref local_sha remote_ref _remote_sha; do
 done
 
 echo "Running complete pre-push validation..."
+# Tests create temporary Git repositories. In a linked worktree the hook
+# inherits an absolute GIT_DIR, which redirects their commits and tags here.
+unset $(git rev-parse --local-env-vars)
 exec make check
