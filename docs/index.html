@@ -5,23 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mace &amp; Clubs — Train in rhythm</title>
 <meta name="description" content="A Garmin Connect IQ workout app for steel mace and Indian club training. Keep tempo, follow work and rest, and review every movement block.">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="brand/apple-touch-icon-180.png">
+<link rel="icon" href="brand/tab.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="brand/touch.png">
 <link rel="canonical" href="https://serroba.github.io/mace-clubs/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mace &amp; Clubs">
 <meta property="og:title" content="Mace &amp; Clubs — Train in rhythm">
 <meta property="og:description" content="A Garmin watch app for steel mace, Indian club, bulava, and mudgar training. Holds your tempo, calls the traditional sequences, counts your swings, and records every movement block.">
 <meta property="og:url" content="https://serroba.github.io/mace-clubs/">
-<meta property="og:image" content="https://serroba.github.io/mace-clubs/brand/og-image.jpg">
+<meta property="og:image" content="https://serroba.github.io/mace-clubs/brand/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Mace &amp; Clubs mark: a steel mace crossed with an Indian club.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Mace &amp; Clubs — Train in rhythm">
 <meta name="twitter:description" content="A Garmin watch app for steel mace, Indian club, bulava, and mudgar training. Holds your tempo, calls the traditional sequences, counts your swings, and records every movement block.">
-<meta name="twitter:image" content="https://serroba.github.io/mace-clubs/brand/og-image.jpg">
+<meta name="twitter:image" content="https://serroba.github.io/mace-clubs/brand/share.jpg">
 <style>
   /*
     "The lamplit pit". The subject is older than the watch: a heavy implement
@@ -162,6 +161,15 @@
     letter-spacing: .2em;
     text-transform: uppercase;
     text-decoration: none;
+  }
+  .brand img { border-radius: 50%; }
+  .promo { max-width: 960px; margin-inline: auto; padding-bottom: 72px; scroll-margin-top: 24px; }
+  .promo video { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--rule); }
+  .promo figcaption { margin-top: 16px; text-align: center; color: var(--ash); }
+  @media (max-width: 420px) {
+    .nav { gap: 10px; }
+    .brand { font-size: .8rem; letter-spacing: .11em; gap: 8px; }
+    .brand img { width: 40px; height: 40px; }
   }
   .nav-links { display: flex; align-items: center; gap: 26px; font-family: var(--data); font-size: .72rem; letter-spacing: .13em; text-transform: uppercase; }
   .nav-links a { color: var(--ash); text-decoration: none; }
@@ -775,7 +783,7 @@
 <header class="shell">
   <nav class="nav" aria-label="Main navigation">
     <a class="brand" href="#top">
-      <img src="brand/mace-clubs-icon.svg" width="26" height="26" alt="">
+      <img src="brand/touch.png" width="52" height="52" alt="">
       Mace &amp; Clubs
     </a>
     <div class="nav-links">
@@ -796,8 +804,8 @@
       <h1>Train in rhythm</h1>
       <p class="lede">In the zurkhaneh a drummer sits above the pit and sets the tempo for every club that swings. <b>This does that job from your wrist</b> — holding your cadence, calling the traditional sequences, counting your swings, and keeping the record of what you actually did.</p>
       <div class="actions">
-        <a class="button button-primary" href="https://github.com/serroba/mace-clubs/releases">Download the app</a>
-        <a class="button button-ghost" href="#how-it-works">See how it works</a>
+        <a class="button button-primary" href="https://apps.garmin.com/apps/0dfcef67-011d-41de-baf4-82d6421edddd">Get on Connect IQ</a>
+        <a class="button button-ghost" href="#promo">Watch the 30s promo</a>
       </div>
     </div>
     <figure class="pit-stage">
@@ -887,6 +895,14 @@
       <figcaption>50 bpm &middot; accent on 1</figcaption>
     </figure>
   </section>
+
+  <figure class="shell promo" id="promo">
+    <video controls playsinline preload="none" width="1280" height="720" poster="brand/preview.jpg" aria-label="Mace &amp; Clubs workout demo, 30 seconds" aria-describedby="promo-text">
+      <source src="brand/training.mp4" type="video/mp4">
+      <a href="brand/training.mp4">Download the workout demo</a>
+    </video>
+    <figcaption id="promo-text">Switch from two clubs to one during rest. Save one workout, then review swings, rhythm, load and left/right balance on your watch.</figcaption>
+  </figure>
 
   <div class="shell"><div class="divider"></div></div>
 

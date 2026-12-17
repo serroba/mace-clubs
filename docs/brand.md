@@ -59,26 +59,20 @@ Run `make brand-assets` to re-render everything downstream of it.
 
 ### Which variant goes where
 
-There are two, and the difference is whether we control the background.
+Keep the white silhouette on the watch and in the site's watch simulation.
+Use the photographic walnut club and bronze mace for store and web artwork.
 
-**Silhouette** — white, transparent, no backdrop. Used by
-`resources/drawables/launcher_icon.png`, which is both the watch's app-list icon
-and what `MaceClubsView` draws on the start screen. Both are black, so a white
-silhouette is correct and this file is left exactly as it is.
+| File | Use |
+|---|---|
+| `docs/brand/mace-clubs.jpg` | Store icon |
+| `docs/brand/touch.png` | Site header and phone home screen |
+| `docs/brand/tab.png` | Browser tab |
+| `docs/brand/share.jpg` | Social preview |
+| `docs/brand/training.mp4` | 30-second web promo |
+| `docs/brand/preview.jpg` | Video poster |
 
-**Badge** — the mark in chalk `#E8DCC8` with a brass `#C08A3E` ball, on a clay
-`#16100B` rounded square. Used everywhere the background belongs to someone
-else: the Connect IQ Store's grid, a browser tab, a phone home screen. The
-silhouette is invisible in all three, because a white glyph on transparency
-disappears the moment the backdrop is light.
-
-| File | Size | For |
-|---|---|---|
-| `docs/brand/mace-clubs-mark.svg` | vector | The master silhouette, `currentColor` |
-| `docs/brand/mace-clubs-icon.svg` | vector | The badge |
-| `docs/brand/icon-1024.png` | 1024 | Connect IQ Store icon upload |
-| `docs/brand/apple-touch-icon-180.png` | 180 | Phone home screen |
-| `docs/favicon.svg`, `docs/favicon-32.png` | vector, 32 | Website |
+These files are independent of the vector generator. The generated chalk
+and brass badge remains available as a fallback.
 
 ### Colours
 
@@ -99,16 +93,6 @@ page, which is exactly what happened the first time.
 | pit-raised | `#1F1710` | Panels sitting above the ground |
 
 Only `pit`, `chalk` and `brass` reach the icon; the rest are the site's alone.
-
-### The one asset that is not generated
-
-`docs/brand/og-image.jpg` is a crop of a hand-made piece (`hero-v0.4.0.png`) —
-the mark in white on black with a lit arc behind it. Its arc is ember-orange
-rather than brass, so it does not match the palette above, and it is a JPEG the
-generator cannot produce. It is kept anyway: it is the best single image the
-project has, its near-black ground still reads correctly, and a social card is
-seen on its own rather than beside the site. Replace it with something better
-rather than with something merely consistent.
 
 ### Known gap
 
