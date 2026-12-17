@@ -1,7 +1,7 @@
 # Connect IQ Store listing — DRAFT (review before submitting)
 
 <!-- generated:upload -->
-Upload file: `mace-clubs.iq` from the v0.18.0 GitHub release.
+Upload file: `mace-clubs.iq` from the v0.19.0 GitHub release.
 <!-- /generated:upload -->
 
 Note: the store renders these fields as plain text — no markdown emphasis.
@@ -33,9 +33,9 @@ pulse and the hand switch gets a distinct double pulse, with the current
 hand and movement on screen. Beats per movement are configurable from your
 phone.
 
-Training the old way means giving each hand the same work: switch movement
-or working side during any rest without leaving the session, and the
-summary shows a left/right set balance at a glance.
+During rest in Free or Rep mode, open the menu to change equipment,
+movement or working side for the next set. Switch from two clubs to one
+and keep a single activity. The summary shows your left/right set balance.
 
 Challenge presets bring the traditional timed test: 5 or 10 minutes of
 continuous mace swinging with an on-watch swing counter powered primarily by
@@ -51,29 +51,21 @@ Also included:
   interval
 - Rounds, heart rate, and set count on screen while you train
 - Saves to Garmin Connect as a strength activity: per-set movement, side,
-  implement weight, durations, and set count
+  equipment type, count, weight and durations
 - Optional on-watch Rhythm Score with a private 12-session trend;
   nothing is uploaded
-- Browse your last 20 sessions on the watch, with per-set Rhythm Scores
-  and the implement each was recorded with
+- On watches with History, browse your last 20 sessions with per-set
+  Rhythm Scores and equipment
 - Optional per-set load exposure from wrist motion: exposure, peak, active
   seconds, and weight-volume, saved with the activity
 - Optional calibration logging records accelerometer and gyroscope data
   for private offline swing analysis
 
 <!-- generated:whatsnew -->
-## What's new — v0.18.0
+## What's new — v0.19.0
 
-- The app now runs on the fenix 9, fenix 9 Pro and fenix 9 Pro Solar, taking it to 127 Garmin watches.
-- Leaving a workout without saving is now offered on every paused screen, alongside save and resume. It used to disappear once a session had more than one set, and on watches with no MENU button a finished workout could not be left unsaved at all.
-- The mudgar is now one of the implements you can choose, with its own movements, its own default weight, and its own Rhythm Score history.
-- Long movement names no longer push the side tag off the edge of a saved session's details.
-- On Instinct watches, the date and movement in a saved session no longer disappear behind the round cut-out.
-- Two more headings moved clear of the Instinct's cut-out: GET READY, and the equipment line in a saved session.
-- The Rhythm Score now measures how evenly you swing rather than how hard, so it no longer rises just because you sped up.
-- The end-of-workout summary shows a bar per set, so you can see where the session held together and where it frayed.
-- Screens that told you to press UP/DOWN now name the buttons your watch actually has.
-- The Instinct 2, 2S, 2X, Descent G1 and Instinct Crossover got about 2.4KB of memory back, which is what stops the app running out mid-workout.
+- Switch equipment during rest in Free or Rep mode and keep all your sets in one activity.
+- On Instinct 2, 2S, 2X, Instinct Crossover and Descent G1, a shorter Settings menu prevents crashes. You can still change the remaining settings in Garmin Connect.
 <!-- /generated:whatsnew -->
 
 ## Icon
