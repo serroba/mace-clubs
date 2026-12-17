@@ -197,6 +197,19 @@ test("collect reads equipment and skips incomplete samples", () => {
     assert.deepEqual(report.records, []);
 });
 
+test("mixed workouts keep the count and weight of each lap", () => {
+    const report = collect(makeFit({
+        sessionMesgs: [{ startTime: START, totalElapsedTime: 60, dev: { implement_type: 4, implement_count: 0 } }],
+        lapMesgs: [2, 1].map((count, index) => ({
+            startTime: new Date(START.getTime() + index * 30000), totalElapsedTime: 30,
+            dev: { phase: 1, set_number: index + 1, implement_type: 1, implement_count: count, implement_weight: 4000 },
+        })),
+    }));
+    assert.equal(report.summary.equipment, "Mixed");
+    assert.deepEqual(report.laps.map(lap => [lap.equipment, lap.implement_count, lap.weight]),
+        [["Clubs", 2, 4000], ["Clubs", 1, 4000]]);
+});
+
 test("collect requires a session", () => {
     assert.throws(() => collect(makeFit({})), /contains no session/);
 });

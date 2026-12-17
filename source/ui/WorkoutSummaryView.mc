@@ -163,10 +163,12 @@ class WorkoutSummaryView extends WatchUi.View {
     private function overviewLines() as Array<String> {
         var sets = _workout.getSets();
         var line1 = Lang.format("$1$ sets  $2$ work", [sets, formatSecs(_workout.getTotalWorkSeconds())]);
-        var line2 = Lang.format(
-            "$1$  $2$",
-            [_workout.getEquipmentLabel(), Movement.typeLabel(_workout.getMovementType())]
-        );
+        var line2 = _workout.isMixed()
+            ? "Mixed equipment"
+            : Lang.format(
+                "$1$  $2$",
+                [_workout.getEquipmentLabel(), Movement.typeLabel(_workout.getMovementType())]
+            );
         var swings = _workout.getTotalSwings();
         var line3 = swings > 0 ? Lang.format("$1$ swings", [swings]) : "";
         return ["SUMMARY", line1, line2, line3];
@@ -224,7 +226,16 @@ class WorkoutSummaryView extends WatchUi.View {
             ]
         );
         var line2 = SummaryText.detail(_workout, index);
-        return [heading, line1, line2, ""];
+        var equipment = "";
+        if (_workout.isMixed()) {
+            var block = _workout.getBlock(index) as WorkBlockSummary;
+            equipment = Equipment.labelFor(
+                block.getEquipmentType(),
+                block.getEquipmentCount(),
+                block.getEquipmentWeightGrams()
+            );
+        }
+        return [heading, line1, line2, equipment];
     }
 
     // The Instinct Crossover wears physical hands over its display, and they

@@ -53,7 +53,7 @@
   <section id="smooth-time-section"><h2>Smoothness over time</h2><p class="note">The rolling repeatability score becomes available after four valid motion windows. Work and rest phases are shaded for context.</p><svg id="smooth-time" role="img" aria-label="Smoothness score over time"></svg></section>
   <section id="gyro-planes-section"><h2>Rotation plane</h2><p class="note">Each dot is one raw gyroscope sample during a work set, projected onto a plane (deg/s on each axis). A tight ring or elongated blob off-center from zero shows a consistent, dominant rotation plane; a diffuse scatter near the origin shows little rotation in that plane. Calibration recordings only ("Swing calibration logging").</p><div class="gyro-planes" id="gyro-planes"></div></section>
   <section><h2>Set consistency</h2><p class="note">Smoothness is a repeatability score from wrist motion; very short sets are flagged and excluded from trend interpretation.</p><svg id="sets" role="img" aria-label="Smoothness and duration by set"></svg>
-    <table class="set-table" id="set-table"><thead><tr><th>Set</th><th>Work</th><th>Swings</th><th>Rhythm</th><th>Peak</th><th>Load</th></tr></thead><tbody></tbody></table></section>
+    <table class="set-table" id="set-table"><thead><tr><th>Set</th><th>Equipment</th><th>Work</th><th>Swings</th><th>Rhythm</th><th>Peak</th><th>Load</th></tr></thead><tbody></tbody></table></section>
   <section><h2>Within-session signals</h2><p class="note" id="signal-disclaimer"></p><div class="signals" id="signals"></div></section>
   <p class="insight" id="insight"></p>
   <div class="tooltip" id="tooltip" role="tooltip"></div>
@@ -159,6 +159,8 @@ document.getElementById('insight').textContent=!first.length||!last.length?'Not 
   for(const lap of work){
     const row=document.createElement('tr');
     row.append(text(String(lap.set)));
+    const name=lap.equipment==='Clubs'&&lap.implement_count===1?'Club':lap.equipment;
+    row.append(text([lap.implement_count||'',name,lap.weight?lap.weight/1000+' kg':''].filter(Boolean).join(' ')||'—'));
     row.append(text(fmt(lap.elapsed)));
     row.append(num(lap.swings));
     row.append(num(lap.smoothness));

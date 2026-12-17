@@ -12,6 +12,8 @@ module Equipment {
     // Appended, like the bulava before it, so the implement_type already
     // written into every existing FIT file keeps its meaning.
     const TYPE_MUDGAR = 3;
+    // Summary only. A work lap always carries a concrete profile.
+    const TYPE_MIXED = 4;
 
     function type() as Number {
         return numberProperty("equipmentType", TYPE_MACE);
@@ -91,12 +93,18 @@ module Equipment {
             : Lang.format("$1$.$2$ $3$", [whole, decimal, unit]);
     }
 
+    // DeviceSettings allocates a large object. Resolve units once, before
+    // building the rest picker on top of an active recording.
+    var cachedPounds as Boolean?;
     function usesPounds() as Boolean {
-        try {
-            var settings = System.getDeviceSettings();
-            return settings.weightUnits == System.UNIT_STATUTE;
-        } catch (e) {}
-        return false;
+        if (cachedPounds == null) {
+            try {
+                cachedPounds = System.getDeviceSettings().weightUnits == System.UNIT_STATUTE;
+            } catch (e) {
+                return false;
+            }
+        }
+        return cachedPounds as Boolean;
     }
 
     function editorTenths(grams as Number, pounds as Boolean) as Number {
@@ -112,6 +120,9 @@ module Equipment {
     }
 
     function labelFor(kind as Number, quantity as Number, grams as Number) as String {
+        if (kind == TYPE_MIXED) {
+            return "Mixed";
+        }
         var weight = weightLabel(grams);
         if (kind == TYPE_CLUBS && quantity != 1) {
             return Lang.format("Clubs: 2 x $1$", [weight]);

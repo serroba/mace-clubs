@@ -61,11 +61,7 @@ class HistoryDetailView extends WatchUi.View {
         // positions did not have to move.
         var headerWidth = _subwindow ? Layout.clearWidthBesideSubwindow(w) : w;
         var headerX = headerWidth / 2;
-        var equipment = Equipment.labelFor(
-            SmoothnessLog.eqTypeOf(_rec),
-            SmoothnessLog.eqCountOf(_rec),
-            SmoothnessLog.weightOf(_rec)
-        );
+        var equipment = SmoothnessLog.equipmentLabel(_rec, _index);
         dc.drawText(
             headerX,
             h * 12 / 100,
@@ -101,13 +97,16 @@ class HistoryDetailView extends WatchUi.View {
         // screen. Every set page draws the side in full a press away, which
         // is also where it varies - the overview's is the session's, and a
         // session that switched hands has it per set anyway.
-        var movementName = Movement.typeLabel(SmoothnessLog.moveOf(_rec));
+        var movementName = Movement.typeLabel(SmoothnessLog.blockMoveOf(_rec, _index));
         var movement = Lang.format(
             "$1$ | $2$",
-            [movementName, Movement.sideShortLabel(SmoothnessLog.sideOf(_rec))]
+            [movementName, Movement.sideShortLabel(SmoothnessLog.blockSideOf(_rec, _index))]
         );
         if (dc.getTextDimensions(movement, Graphics.FONT_XTINY)[0] > headerWidth) {
             movement = movementName;
+        }
+        if (_index < 0 && SmoothnessLog.eqTypeOf(_rec) == Equipment.TYPE_MIXED) {
+            movement = "";
         }
         dc.drawText(headerX, h * 31 / 100, Graphics.FONT_XTINY, movement, Graphics.TEXT_JUSTIFY_CENTER);
 

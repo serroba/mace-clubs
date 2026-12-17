@@ -4,46 +4,18 @@ import Toybox.WatchUi;
 module EquipmentMenu {
     function build() as WatchUi.Menu2 {
         var menu = new WatchUi.Menu2({:title => "Choose equipment"});
-        var maceWeight = Equipment.defaultWeightGrams(Equipment.TYPE_MACE);
-        var clubWeight = Equipment.defaultWeightGrams(Equipment.TYPE_CLUBS);
-        menu.addItem(
-            new WatchUi.MenuItem(Equipment.labelFor(Equipment.TYPE_MACE, 1, maceWeight), null, "mace", null)
-        );
-        menu.addItem(
-            new WatchUi.MenuItem(
-                Equipment.labelFor(Equipment.TYPE_CLUBS, 1, clubWeight),
-                null,
-                "oneClub",
-                null
-            )
-        );
-        menu.addItem(
-            new WatchUi.MenuItem(
-                Equipment.labelFor(Equipment.TYPE_CLUBS, 2, clubWeight),
-                null,
-                "twoClubs",
-                null
-            )
-        );
-        var bulavaWeight = Equipment.defaultWeightGrams(Equipment.TYPE_BULAVA);
-        menu.addItem(
-            new WatchUi.MenuItem(
-                Equipment.labelFor(Equipment.TYPE_BULAVA, 1, bulavaWeight),
-                null,
-                "bulava",
-                null
-            )
-        );
-        var mudgarWeight = Equipment.defaultWeightGrams(Equipment.TYPE_MUDGAR);
-        menu.addItem(
-            new WatchUi.MenuItem(
-                Equipment.labelFor(Equipment.TYPE_MUDGAR, 1, mudgarWeight),
-                null,
-                "mudgar",
-                null
-            )
-        );
+        add(menu, Equipment.TYPE_MACE, 1);
+        add(menu, Equipment.TYPE_CLUBS, 1);
+        add(menu, Equipment.TYPE_CLUBS, 2);
+        add(menu, Equipment.TYPE_BULAVA, 1);
+        add(menu, Equipment.TYPE_MUDGAR, 1);
         return menu;
+    }
+
+    // Use the implement code directly, reserving -1 for the pair of clubs.
+    function add(menu as WatchUi.Menu2, kind as Number, count as Number) as Void {
+        var label = Equipment.labelFor(kind, count, Equipment.defaultWeightGrams(kind));
+        menu.addItem(new WatchUi.MenuItem(label, null, count == 2 ? -1 : kind, null));
     }
 }
 
@@ -56,22 +28,14 @@ class EquipmentMenuDelegate extends WatchUi.Menu2InputDelegate {
     }
 
     function onSelect(item as WatchUi.MenuItem) as Void {
-        var id = item.getId() as String;
-        var kind = Equipment.TYPE_CLUBS;
-        var quantity = 2;
-        if (id.equals("mace")) {
-            kind = Equipment.TYPE_MACE;
-            quantity = 1;
-        } else if (id.equals("bulava")) {
-            kind = Equipment.TYPE_BULAVA;
-            quantity = 1;
-        } else if (id.equals("mudgar")) {
-            kind = Equipment.TYPE_MUDGAR;
-            quantity = 1;
-        } else if (id.equals("oneClub")) {
-            quantity = 1;
+        var id = item.getId() as Number;
+        var kind = id == -1 ? Equipment.TYPE_CLUBS : id;
+        _view.chooseEquipment(kind, id == -1 ? 2 : 1);
+        if (_view.workout.isStarted()) {
+            // Keep a compatible movement and return to the running rest timer.
+            WatchUi.popView(WatchUi.SLIDE_DOWN);
+            return;
         }
-        _view.chooseEquipment(kind, quantity);
         // Movement follows equipment: replace this menu with the movement
         // picker, which starts the workout once a movement is chosen.
         WatchUi.switchToView(

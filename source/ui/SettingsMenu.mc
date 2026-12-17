@@ -59,6 +59,7 @@ module SettingsMenu {
         return menu;
     }
 
+    (:fullSettings)
     function aboutLabel() as String {
         return Lang.format("Mace & Clubs v$1$", [AppVersion.LABEL]);
     }
@@ -72,10 +73,12 @@ module SettingsMenu {
     }
 
     // circleShows: 0 = rounds (default), 1 = heart rate.
+    (:fullSettings)
     function cornerLabel() as String {
         return cornerLabelFor(numProp("circleShows", 0));
     }
 
+    (:fullSettings)
     function cornerLabelFor(value as Number) as String {
         return value == 0 ? "Corner: rounds" : "Corner: HR";
     }
@@ -105,10 +108,12 @@ module SettingsMenu {
     }
 
     // cueMode: 0 = every loop (default), 1 = every beat, 2 = cycle top.
+    (:fullSettings)
     function cueLabel() as String {
         return cueLabelFor(numProp("cueMode", 0));
     }
 
+    (:fullSettings)
     function cueLabelFor(value as Number) as String {
         if (value == 1) {
             return "Cues: every beat";
@@ -126,6 +131,7 @@ module SettingsMenu {
         );
     }
 
+    (:fullSettings)
     function customWorkoutLabel() as String {
         var custom = Presets.custom();
         return Lang.format(

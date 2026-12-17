@@ -45,6 +45,7 @@ const MOVEMENTS: Readonly<Record<number, string>> = {
     6: "Bullwhip",
     7: "Combo",
 };
+const EQUIPMENT: Readonly<Record<number, string>> = { 0: "Mace", 1: "Clubs", 2: "Bulava", 3: "Mudgar", 4: "Mixed" };
 const SIDES: Readonly<Record<number, string>> = {
     0: "Left", 1: "Right", 2: "Alternating", 3: "Two-handed",
 };
@@ -84,12 +85,16 @@ export function collect(fit: DecodedFit): Report {
     ];
     for (const candidate of sessionValues) {
         if (typeof candidate === "string"
-            && ["mace", "club", "bulava"].some((name) => candidate.toLowerCase().includes(name))) {
+            && ["mace", "club", "bulava", "mudgar", "mixed"].some((name) => candidate.toLowerCase().includes(name))) {
             equipment = candidate;
             break;
         }
     }
 
+    const sessionType = numberField(fit, session, "implement_type");
+    if (sessionType === 4) {
+        equipment = "Mixed";
+    }
     const rawLaps: { startAbs: number; endAbs: number; lap: ReportLap }[] = [];
     messagesOf(fit, "lapMesgs").forEach((lap, index) => {
         const start = timestampSeconds(dateField(fit, lap, "start_time"));
@@ -113,6 +118,8 @@ export function collect(fit: DecodedFit): Report {
                 elapsed: pythonRound(elapsed, 1),
                 movement: labelled(MOVEMENTS, numberField(fit, lap, "movement_type")),
                 side: labelled(SIDES, numberField(fit, lap, "working_side")),
+                equipment: labelled(EQUIPMENT, numberField(fit, lap, "implement_type") ?? sessionType),
+                implement_count: numberField(fit, lap, "implement_count") ?? numberField(fit, session, "implement_count"),
                 weight: numberField(fit, lap, "implement_weight"),
                 smoothness: numberField(fit, lap, "set_smoothness"),
                 swings: numberField(fit, lap, "swing_count"),

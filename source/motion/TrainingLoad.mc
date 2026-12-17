@@ -8,6 +8,7 @@ import Toybox.Lang;
 // LoadExposure.mc's own disclaimer) summed across SmoothnessLog, since that
 // is the only cross-session history this app already keeps. The ratio is a
 // relative trend signal, not an absolute load measurement.
+(:history)
 module TrainingLoad {
     const ACUTE_DAYS = 7;
     const CHRONIC_DAYS = 28;

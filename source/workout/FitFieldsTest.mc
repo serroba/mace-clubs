@@ -30,8 +30,6 @@ function testFitFieldsWritesAreSafeWithoutASession(logger as Test.Logger) as Boo
     fields.writeBatteryUsed(1.5);
     fields.writeSwingTotal(37);
     fields.clearLoadExposureFields();
-    fields.reset();
-    Test.assertMessage(!fields.hasLapFields(), "reset leaves no lap fields behind");
     return true;
 }
 

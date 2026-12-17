@@ -29,6 +29,8 @@ export interface ReportLap {
     elapsed?: number;
     movement?: string;
     side?: string;
+    equipment?: string;
+    implement_count?: number | null;
     weight?: number | null;
     smoothness?: number | null;
     swings?: number | null;

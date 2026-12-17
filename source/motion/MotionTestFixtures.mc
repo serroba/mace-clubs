@@ -41,6 +41,7 @@ module MotionTestFixtures {
         return samples;
     }
 
+    (:history)
     function trainingLoadTestRecord(epoch as Number, exposure as Number) as Array<Storage.ValueType> {
         var block = new WorkBlockSummary(
             1,

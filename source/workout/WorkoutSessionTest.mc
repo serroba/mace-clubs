@@ -246,8 +246,29 @@ function testBlocksWithoutSwingCounterCarryNoCount(logger as Test.Logger) as Boo
 function testStartWithDebugLoggingDoesNotThrow(logger as Test.Logger) as Boolean {
     Application.Properties.setValue("swingDebugEnabled", true);
     var session = new WorkoutSession();
+    session.selectEquipment(Equipment.TYPE_CLUBS, 2);
     session.start();
     Test.assertMessage(session.isStarted(), "start() completed without throwing");
+    session.selectEquipment(Equipment.TYPE_CLUBS, 1);
+    Test.assertEqual(session.getEquipmentCount(), 2);
+    session.adjustCurrentSetSwings(1);
+    session.addSetWithDuration(30);
+    session.selectEquipment(Equipment.TYPE_CLUBS, 1);
+    Test.assertMessage(!session.isMixed(), "rest choice is pending");
+    session.endRestLapWithDuration(10);
+    session.beginSmoothnessSet();
+    session.addSetWithDuration(20);
+    Test.assertEqual((session.getBlock(0) as WorkBlockSummary).getEquipmentCount(), 2);
+    Test.assertEqual((session.getBlock(1) as WorkBlockSummary).getEquipmentCount(), 1);
+    Test.assertMessage(session.isMixed(), "one recording contains both profiles");
+    Test.assertMessage(!session.hasSmoothnessDelta(), "mixed session has no single-profile trend");
+    session.selectEquipment(Equipment.TYPE_MACE, 1);
+    var total = session.getTotalSwings();
+    session.beginSmoothnessSet();
+    Test.assertEqual(session.getTotalSwings(), total);
+    Test.assertEqual(session.getCurrentSetSwings(), 0);
+    session.discard();
+    Test.assertMessage(!session.isMixed(), "new workout starts clean");
     Application.Properties.setValue("swingDebugEnabled", false);
     return true;
 }
