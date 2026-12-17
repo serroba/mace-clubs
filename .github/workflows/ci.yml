@@ -225,7 +225,7 @@ jobs:
           - { shard: 6, label: 7 }
           - { shard: 7, label: 8 }
     container:
-      # Same image the test job's action uses: monkeyc and device files included.
+      # Same image the unit tests use: monkeyc and device files included.
       # Pinned, not :latest - a floating tag is how v2.10.0's font and
       # proprietary-file rework reached these jobs unannounced. Every place
       # that names this image has to agree; tools/container-image.test.ts is
@@ -356,6 +356,9 @@ jobs:
 
   test:
     name: Unit tests (${{ matrix.device }})
+    # The wrapper action builds FROM :latest, bypassing our SDK pin.
+    container:
+      image: ghcr.io/matco/connectiq-tester:v2.10.0
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -373,9 +376,12 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Compile and run unit tests
-        uses: matco/action-connectiq-tester@v1
-        with:
-          device: ${{ matrix.device }}
+        # Device profiles and simulator fonts live under /root/.Garmin.
+        env:
+          HOME: /root
+          DEVICE: ${{ matrix.device }}
+        shell: bash
+        run: tester.sh "$DEVICE"
 
   coverage:
     name: Function coverage
