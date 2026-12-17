@@ -70,13 +70,13 @@ for challenges, with detected swings shown live and saved per set and in total.
 Rep mode makes that count the primary metric, with UP/DOWN correction before a
 set is committed.
 
-**Remembers the practice.** Your last 20 sessions stay on the watch, browsable
-from Settings with each session's per-set scores and implement. An optional
+**Remembers the practice.** On watches with History, browse the last 20
+sessions in Settings, including equipment and scores for each set. An optional
 Rhythm Score measures how evenly spaced your swings are, across a 12-session
 trend — no account, no network request, nothing uploaded.
 
 **Records what you did.** Work sets and timed rests become separate lap
-boundaries, each carrying its movement, working side, implement weight,
+boundaries, each carrying its movement, working side, equipment type, count, weight,
 duration, and Rhythm Score. Optional per-second charts in Garmin Connect cover
 cumulative swings, swing cadence, and wrist-motion intensity.
 
@@ -92,12 +92,14 @@ for what your wrist did, not estimates of tendon force, and
 | SELECT | Start workout | Free/Rep mode: switch work/rest | Save & exit |
 | BACK | Quit | Pause | Resume (unless finished) |
 | UP / DOWN | Choose workout preset | Tempo ±5 bpm; Rep mode: count ±1 | Browse sets |
-| MENU | Settings | Free rest: movement/side/discard menu; otherwise discard and return home | Discard and return home |
+| MENU | Settings | Free/Rep rest: movement/side/equipment/discard menu; otherwise discard and return home | Discard and return home |
 
 In free training, SELECT ends the current set and enters REST; SELECT again
 begins the next work phase. BACK stays a true whole-session pause, separate
-from that boundary. During a rest, MENU switches the movement or working side
-for the next set, so a left/right ladder needs one press per rest.
+from that boundary. During rest in Free or Rep mode, open MENU → Equipment
+to switch from two clubs to one, or choose another implement. SELECT starts
+the next set in the same recording. The previous sets and saved equipment
+defaults stay unchanged. You can also change movement or working side here.
 
 What each workout shape does, how movements and sides are chosen and recorded,
 and what reaches Garmin Connect are in

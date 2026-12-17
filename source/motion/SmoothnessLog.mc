@@ -12,6 +12,7 @@ import Toybox.Lang;
 // unit-testable without Application.Storage, mirroring Smoothness.appendSummary.
 // Records use the same Array<Storage.ValueType> shape the rest of the app
 // persists, so values round-trip through Storage unchanged.
+(:history)
 module SmoothnessLog {
     const STORAGE_KEY = "smoothLog";
 
@@ -97,6 +98,14 @@ module SmoothnessLog {
             rec.add(block.getMotionExposure());
             rec.add(block.getMotionPeak());
             rec.add(block.getActiveSeconds());
+        }
+        // Optional tail keeps the old stride and single-profile logs intact.
+        if (eqTypeOf(rec) == Equipment.TYPE_MIXED) {
+            for (var j = 0; j < n; j++) {
+                rec.add(blocks[j].getEquipmentType());
+                rec.add(blocks[j].getEquipmentCount());
+                rec.add(blocks[j].getEquipmentWeightGrams());
+            }
         }
         return rec;
     }
@@ -199,6 +208,19 @@ module SmoothnessLog {
         var declared = field(rec, start + 3);
         var available = (rec.size() - start - DETAIL_HEADER) / DETAIL_STRIDE;
         return declared < available ? declared : available;
+    }
+
+    (:history)
+    function equipmentLabel(rec as Array<Storage.ValueType>, index as Number) as String {
+        if (eqTypeOf(rec) == Equipment.TYPE_MIXED) {
+            var n = blockCountOf(rec);
+            var pos = detailStart(rec) + DETAIL_HEADER + n * DETAIL_STRIDE + index * 3;
+            if (index >= 0 && index < n && pos + 2 < rec.size()) {
+                return Equipment.labelFor(field(rec, pos), field(rec, pos + 1), field(rec, pos + 2));
+            }
+            return "Mixed";
+        }
+        return Equipment.labelFor(eqTypeOf(rec), eqCountOf(rec), weightOf(rec));
     }
 
     function blockWorkOf(rec as Array<Storage.ValueType>, index as Number) as Number {

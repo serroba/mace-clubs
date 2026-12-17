@@ -72,9 +72,12 @@ screen shows the current hand and movement (e.g. `L REV MILL`). Beats per
 movement are configurable from the phone (default 4-4-2), and combo sets always
 record an alternating working side.
 
-During a free-training rest, MENU offers switching the movement or the working
-side for the next set, so a left/right ladder needs one press per rest rather
-than a trip through Settings. Working side is also configurable in Settings,
+During Free or Rep rest, open MENU → Equipment to choose a different implement
+or switch between one and two clubs. The rest timer keeps running. The next
+set uses the selected equipment and its configured weight. If the movement
+doesn’t suit the new implement, the app selects its first available movement.
+You can change the movement or working side from the same rest menu.
+Working side is also configurable in Settings,
 separately from which wrist the watch is on.
 
 Single-side work sets are tallied per hand, and the paused and completed
@@ -83,12 +86,12 @@ each hand gets the same number of sets.
 
 ## What reaches Garmin Connect
 
-The activity records under the implement and weight you chose (`Mace 4kg`,
+The activity name keeps the initial implement and weight (`Mace 4kg`,
 `Clubs 2x1kg`), as sport Training / sub-sport Strength.
 
 Garmin may label recorded set and rest boundaries as laps or as splits. Work
 laps carry their one-based `set_number`; rest laps carry zero. Each boundary
-also records its work/rest phase, duration, implement weight, watch wrist, and
+also records its phase, duration, equipment type, count, weight, watch wrist and
 the set's Rhythm Score where available.
 
 Connect IQ does not expose Garmin's native strength-set message type, so the

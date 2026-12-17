@@ -8,6 +8,7 @@ module RestOptionsMenu {
         var menu = new WatchUi.Menu2({:title => title()});
         menu.addItem(new WatchUi.MenuItem(movementLabel(workout.getMovementType()), null, "movement", null));
         menu.addItem(new WatchUi.MenuItem(sideLabel(workout.getWorkingSide()), null, "side", null));
+        menu.addItem(new WatchUi.MenuItem("Equipment", workout.getEquipmentLabel(), "equipment", null));
         menu.addItem(new WatchUi.MenuItem(discardLabel(), null, "discard", null));
         return menu;
     }
@@ -88,6 +89,10 @@ class RestOptionsDelegate extends WatchUi.Menu2InputDelegate {
             // right-set ladder only needs one press per rest.
             _view.chooseWorkingSide((_view.workout.getWorkingSide() + 1) % Movement.SIDE_COUNT);
             item.setLabel(RestOptionsMenu.sideLabel(_view.workout.getWorkingSide()));
+        } else if (id.equals("equipment")) {
+            // Release the rest menu before allocating the five equipment rows.
+            WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
+            WatchUi.pushView(EquipmentMenu.build(), new EquipmentMenuDelegate(_view), WatchUi.SLIDE_IMMEDIATE);
         } else if (id.equals("movement")) {
             WatchUi.switchToView(
                 MovementMenu.build(_view.workout.getEquipmentType()),

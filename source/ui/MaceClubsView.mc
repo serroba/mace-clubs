@@ -204,11 +204,17 @@ class MaceClubsView extends WatchUi.View {
 
     function chooseEquipment(kind as Number, quantity as Number) as Void {
         workout.selectEquipment(kind, quantity);
+        if (workout.isStarted()) {
+            applyMetronomePattern();
+        }
     }
 
     function chooseMovement(movementType as Number) as Void {
         workout.selectMovement(movementType);
         applyMetronomePattern();
+        if (workout.isStarted()) {
+            return;
+        }
         // Remember the choice as the default for the next session.
         try {
             Application.Properties.setValue("movementType", workout.getMovementType());
@@ -306,6 +312,14 @@ class MaceClubsView extends WatchUi.View {
     // exiting immediately. The summary itself calls exitApp() on BACK or
     // SELECT; this timer is only the backstop for a watch left face-up.
     function finishWorkout() as Void {
+        // BACK can pause directly from work. Commit that last set before
+        // Garmin closes its open lap, including the equipment in use.
+        if (plan == null && !isFreeResting()) {
+            var seconds = freePhaseElapsedSeconds();
+            if (seconds > 0 || workout.getCurrentSetSwings() > 0) {
+                workout.addSetWithDuration(seconds);
+            }
+        }
         workout.save();
         var summary = new WorkoutSummaryView(workout);
         WatchUi.pushView(summary, new WorkoutSummaryDelegate(summary), WatchUi.SLIDE_UP);

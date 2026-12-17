@@ -18,11 +18,6 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
         WatchUi.pushView(HistoryMenu.build(), new HistoryMenuDelegate(), WatchUi.SLIDE_UP);
     }
 
-    // Unreachable rather than dead: SettingsMenu.addHistoryItem adds no row
-    // to select when this twin is the one compiled in.
-    (:noHistory)
-    private function openHistory() as Void {}
-
     (:customWorkout)
     private function openCustomWorkoutEditor(item as WatchUi.MenuItem) as Void {
         var customEditor = new CustomWorkoutEditorView();
@@ -33,16 +28,11 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
         );
     }
 
-    (:noCustomWorkout)
-    private function openCustomWorkoutEditor(item as WatchUi.MenuItem) as Void {}
-
     function onSelect(item as WatchUi.MenuItem) as Void {
         var id = item.getId() as String;
         if (item instanceof WatchUi.ToggleMenuItem) {
             // Toggle items flip their own state; persist the new value.
             Application.Properties.setValue(id, (item as WatchUi.ToggleMenuItem).isEnabled());
-        } else if (id.equals("history")) {
-            openHistory();
         } else if (id.equals("trainingMode")) {
             var currentMode = SettingsMenu.numProp("trainingMode", TrainingMode.INTERVAL);
             Application.Properties.setValue("trainingMode", currentMode == TrainingMode.REPS ? 0 : 1);
@@ -53,9 +43,6 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
                 TrainingMode.nextTarget(SettingsMenu.numProp("repTarget", TrainingMode.DEFAULT_TARGET))
             );
             item.setLabel(SettingsMenu.repTargetLabel());
-        } else if (id.equals("circleShows")) {
-            Application.Properties.setValue("circleShows", SettingsMenu.numProp("circleShows", 0) == 0 ? 1 : 0);
-            item.setLabel(SettingsMenu.cornerLabel());
         } else if (id.equals("watchWrist")) {
             Application.Properties.setValue("watchWrist", SettingsMenu.numProp("watchWrist", 0) == 0 ? 1 : 0);
             item.setLabel(SettingsMenu.wristLabel());
@@ -70,28 +57,45 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
         } else if (id.equals("workingSide")) {
             Application.Properties.setValue("workingSide", (Movement.workingSide() + 1) % Movement.SIDE_COUNT);
             item.setLabel(SettingsMenu.workingSideLabel());
+        } else if (id.equals("maceWeight")) {
+            openWeight(item, Equipment.TYPE_MACE);
+        } else {
+            selectExtra(item, id);
+        }
+        _view.loadSettings();
+        WatchUi.requestUpdate();
+    }
+
+    private function openWeight(item as WatchUi.MenuItem, kind as Number) as Void {
+        var editor = new WeightEditorView(kind);
+        WatchUi.pushView(editor, new WeightEditorDelegate(editor, _view, item, kind), WatchUi.SLIDE_UP);
+    }
+
+    // Compile the handlers with their rows. The rest picker needs this
+    // memory while FIT recording and motion tracking are both active.
+    (:noFullSettings)
+    private function selectExtra(item as WatchUi.MenuItem, id as String) as Void {}
+
+    (:fullSettings)
+    private function selectExtra(item as WatchUi.MenuItem, id as String) as Void {
+        if (id.equals("history")) {
+            openHistory();
+        } else if (id.equals("circleShows")) {
+            Application.Properties.setValue("circleShows", SettingsMenu.numProp("circleShows", 0) == 0 ? 1 : 0);
+            item.setLabel(SettingsMenu.cornerLabel());
         } else if (id.equals("cueMode")) {
             Application.Properties.setValue("cueMode", (SettingsMenu.numProp("cueMode", 0) + 1) % 3);
             item.setLabel(SettingsMenu.cueLabel());
         } else if (id.equals("customWorkout")) {
             openCustomWorkoutEditor(item);
-        } else if (id.equals("maceWeight")
-            || id.equals("clubWeight")
-            || id.equals("bulavaWeight")
-            || id.equals("mudgarWeight"))
-        {
-            var kind = Equipment.TYPE_MACE;
-            if (id.equals("clubWeight")) {
-                kind = Equipment.TYPE_CLUBS;
-            } else if (id.equals("bulavaWeight")) {
+        } else if (id.equals("clubWeight") || id.equals("bulavaWeight") || id.equals("mudgarWeight")) {
+            var kind = Equipment.TYPE_CLUBS;
+            if (id.equals("bulavaWeight")) {
                 kind = Equipment.TYPE_BULAVA;
             } else if (id.equals("mudgarWeight")) {
                 kind = Equipment.TYPE_MUDGAR;
             }
-            var editor = new WeightEditorView(kind);
-            WatchUi.pushView(editor, new WeightEditorDelegate(editor, _view, item, kind), WatchUi.SLIDE_UP);
+            openWeight(item, kind);
         }
-        _view.loadSettings();
-        WatchUi.requestUpdate();
     }
 }

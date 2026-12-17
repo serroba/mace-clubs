@@ -54,6 +54,8 @@ class FitFields {
     const FIELD_ID_GYRO_X = 39;
     const FIELD_ID_GYRO_Y = 40;
     const FIELD_ID_GYRO_Z = 41;
+    const FIELD_ID_LAP_COUNT = 43;
+    const FIELD_ID_LAP_TYPE = 42;
     // A UINT16/SINT16 array field caps at 16 elements (32 bytes); one raw
     // 25Hz second needs two fields to carry every sample at full rate.
     const RAW_MAG_SPLIT_A = 13;
@@ -67,6 +69,8 @@ class FitFields {
     private var _setNumberField as FitContributor.Field?;
     private var _phaseField as FitContributor.Field?;
     private var _phaseDurationField as FitContributor.Field?;
+    private var _lapTypeField as FitContributor.Field?;
+    private var _lapCountField as FitContributor.Field?;
     private var _lapWeightField as FitContributor.Field?;
     private var _lapWristField as FitContributor.Field?;
     private var _setSmoothnessField as FitContributor.Field?;
@@ -87,21 +91,33 @@ class FitFields {
     private var _totalRestField as FitContributor.Field?;
     private var _phaseNameField as FitContributor.Field?;
     private var _equipmentNameField as FitContributor.Field?;
+    (:motionExport)
     private var _rmsField as FitContributor.Field?;
+    (:motionExport)
     private var _peakField as FitContributor.Field?;
+    (:motionExport)
     private var _zcField as FitContributor.Field?;
     private var _recordSwingTotalField as FitContributor.Field?;
     private var _recordSwingEventField as FitContributor.Field?;
     private var _swingCadenceField as FitContributor.Field?;
+    (:motionExport)
     private var _recordSmoothnessField as FitContributor.Field?;
+    (:swingDebug)
     private var _accelMinField as FitContributor.Field?;
+    (:swingDebug)
     private var _countingStateField as FitContributor.Field?;
+    (:motionExport)
     private var _gyroPeakField as FitContributor.Field?;
+    (:swingDebug)
     private var _accelMagAField as FitContributor.Field?;
+    (:swingDebug)
     private var _accelMagBField as FitContributor.Field?;
     private var _workPhaseField as FitContributor.Field?;
+    (:swingDebug)
     private var _gyroXField as FitContributor.Field?;
+    (:swingDebug)
     private var _gyroYField as FitContributor.Field?;
+    (:swingDebug)
     private var _gyroZField as FitContributor.Field?;
 
     // The session and lap fields every recording carries.
@@ -129,6 +145,18 @@ class FitFields {
             FIELD_ID_PHASE_DURATION,
             FitContributor.DATA_TYPE_UINT16,
             {:mesgType => FitContributor.MESG_TYPE_LAP, :units => "s"}
+        );
+        _lapTypeField = session.createField(
+            "implement_type",
+            FIELD_ID_LAP_TYPE,
+            FitContributor.DATA_TYPE_UINT8,
+            {:mesgType => FitContributor.MESG_TYPE_LAP, :units => "implement code"}
+        );
+        _lapCountField = session.createField(
+            "implement_count",
+            FIELD_ID_LAP_COUNT,
+            FitContributor.DATA_TYPE_UINT8,
+            {:mesgType => FitContributor.MESG_TYPE_LAP, :units => "implements"}
         );
         _lapWeightField = session.createField(
             "implement_weight",
@@ -178,7 +206,7 @@ class FitFields {
             FitContributor.DATA_TYPE_FLOAT,
             {:mesgType => FitContributor.MESG_TYPE_SESSION, :units => "%"}
         );
-        // The value is Equipment.TYPE_*: 0 mace, 1 clubs, 2 bulava, 3 mudgar.
+        // The value is Equipment.TYPE_*: 0 mace, 1 clubs, 2 bulava, 3 mudgar, 4 mixed.
         //
         // That legend lives here and in docs/equipment-profiles.md rather
         // than in the units string, because the units string is short and
@@ -610,6 +638,14 @@ class FitFields {
         if (durationField != null) {
             durationField.setData(phase == 1 ? block.getWorkSeconds() : block.getRestSeconds());
         }
+        var lapType = _lapTypeField;
+        if (lapType != null) {
+            lapType.setData(block.getEquipmentType());
+        }
+        var lapCount = _lapCountField;
+        if (lapCount != null) {
+            lapCount.setData(block.getEquipmentCount());
+        }
         var weightField = _lapWeightField;
         if (weightField != null) {
             weightField.setData(block.getEquipmentWeightGrams());
@@ -733,50 +769,5 @@ class FitFields {
         if (field != null) {
             field.setData(total);
         }
-    }
-
-    // Drop every Field reference so a discarded session leaves no stale
-    // handles behind for the next recording.
-    function reset() as Void {
-        _setsField = null;
-        _setNumberField = null;
-        _phaseField = null;
-        _phaseDurationField = null;
-        _lapWeightField = null;
-        _lapWristField = null;
-        _setSmoothnessField = null;
-        _movementTypeField = null;
-        _workingSideField = null;
-        _totalSwingsField = null;
-        _lapSwingsField = null;
-        _motionExposureField = null;
-        _motionPeakField = null;
-        _activeSecondsField = null;
-        _weightVolumeField = null;
-        _batteryField = null;
-        _equipmentTypeField = null;
-        _equipmentCountField = null;
-        _equipmentWeightField = null;
-        _watchWristField = null;
-        _totalWorkField = null;
-        _totalRestField = null;
-        _phaseNameField = null;
-        _equipmentNameField = null;
-        _rmsField = null;
-        _peakField = null;
-        _zcField = null;
-        _recordSwingTotalField = null;
-        _recordSwingEventField = null;
-        _swingCadenceField = null;
-        _recordSmoothnessField = null;
-        _accelMinField = null;
-        _countingStateField = null;
-        _gyroPeakField = null;
-        _accelMagAField = null;
-        _accelMagBField = null;
-        _workPhaseField = null;
-        _gyroXField = null;
-        _gyroYField = null;
-        _gyroZField = null;
     }
 }

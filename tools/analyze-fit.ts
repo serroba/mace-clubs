@@ -37,7 +37,7 @@ const MOVEMENT_LABELS: Readonly<Record<number, string>> = {
 const SIDE_LABELS: Readonly<Record<number, string>> = {
     0: "Left", 1: "Right", 2: "Alternating", 3: "Two-handed",
 };
-const EQUIPMENT_LABELS: Readonly<Record<number, string>> = { 0: "Mace", 1: "Clubs", 2: "Bulava" };
+const EQUIPMENT_LABELS: Readonly<Record<number, string>> = { 0: "Mace", 1: "Clubs", 2: "Bulava", 3: "Mudgar", 4: "Mixed" };
 
 // Threshold sweep for SwingCounter calibration (milli-g). The shipped
 // defaults are HIGH_MG=1800 / LOW_MG=1300.
@@ -121,10 +121,10 @@ function lapWindows(fit: DecodedFit): [number, number, boolean][] {
 
 function printLaps(fit: DecodedFit): void {
     console.log("== Laps ==");
-    const widths = [3, 4, 5, 6, 13, 11, 7, 7, 7];
+    const widths = [3, 4, 5, 6, 13, 11, 9, 5, 7, 7, 7];
     const row = (values: readonly string[]): string =>
         `  ${values.map((value, index) => value.padStart(widths[index] ?? 0)).join(" ")}`;
-    console.log(row(["lap", "set", "phase", "dur_s", "movement", "side", "weight", "smooth", "swings"]));
+    console.log(row(["lap", "set", "phase", "dur_s", "movement", "side", "equipment", "count", "weight", "smooth", "swings"]));
     messagesOf(fit, "lapMesgs").forEach((lap, index) => {
         const phase = numberField(fit, lap, "phase");
         const movement = numberField(fit, lap, "movement_type");
@@ -136,6 +136,8 @@ function printLaps(fit: DecodedFit): void {
             display(fieldValue(fit, lap, "phase_duration")),
             (movement !== null ? MOVEMENT_LABELS[movement] : undefined) ?? "-",
             (side !== null ? SIDE_LABELS[side] : undefined) ?? "-",
+            EQUIPMENT_LABELS[numberField(fit, lap, "implement_type", -1)] ?? "-",
+            display(fieldValue(fit, lap, "implement_count")),
             display(fieldValue(fit, lap, "implement_weight")),
             display(fieldValue(fit, lap, "set_smoothness")),
             display(fieldValue(fit, lap, "swing_count")),

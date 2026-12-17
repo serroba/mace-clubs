@@ -44,7 +44,14 @@ The app uses the resulting profile as the activity name.
 
 ## What reaches the FIT file
 
-Type, count, and weight are written as session-level FIT developer fields.
+During Free and Rep rests, MENU → Equipment changes the next set. The app
+keeps a compatible movement or selects the new implement’s first movement.
+The activity name is set at startup and can still show the initial profile.
+
+Work laps store type, count and grams per implement (fields 42, 43 and 12).
+Rest laps use the preceding set’s equipment. Single-profile sessions retain
+their original session fields. Mixed sessions use type 4, name Mixed, count 0
+and weight 0. Read the individual laps for their actual equipment.
 `implement_type` carries the `Equipment.TYPE_*` value:
 
 | Value | Implement |
@@ -53,6 +60,7 @@ Type, count, and weight are written as session-level FIT developer fields.
 | 1 | Clubs |
 | 2 | Bulava |
 | 3 | Mudgar |
+| 4 | Mixed (session only) |
 
 Values are appended rather than reordered, so the `implement_type` already
 written into an existing activity keeps its meaning.
@@ -68,6 +76,9 @@ was added. The field now carries `"implement code"` and points here.
 
 ## Comparing like with like
 
+On watches with History, mixed workouts keep per-set scores and equipment.
+The 96 KB builds omit this session log and still record the FIT laps.
+Mixed workouts do not update a single-profile rhythm trend.
 Smoothness histories are keyed by the exact profile. A score recorded with a
 mace is never compared with clubs, and changing implement, quantity, or weight
 starts a separate comparison history. Data remains in the user's local app

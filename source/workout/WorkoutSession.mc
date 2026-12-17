@@ -15,6 +15,8 @@ class WorkoutSession {
     private var _sets as Number = 0;
     private var _started as Boolean = false;
     private var _startBattery as Float?;
+    private var _mixed as Boolean = false;
+    private var _exportEnabled as Boolean = false;
     private var _capturing as Boolean = false;
     private var _smoothnessEnabled as Boolean = false;
     private var _loadExposureEnabled as Boolean = false;
@@ -102,14 +104,42 @@ class WorkoutSession {
     }
 
     function selectEquipment(kind as Number, quantity as Number) as Void {
-        if (_started) {
+        if (_started && (_workOpen || _sets == 0)) {
             return;
         }
         _equipmentType = kind;
         _equipmentCount = kind == Equipment.TYPE_CLUBS ? quantity : 1;
         _equipmentWeightGrams = Equipment.defaultWeightGrams(kind);
         _movementType = Movement.resolveFor(_movementType, kind);
-        loadComparableHistory();
+        if (!_started) {
+            loadComparableHistory();
+        }
+    }
+
+    function isMixed() as Boolean {
+        return _mixed;
+    }
+
+    // Apply only when work resumes. Browsing equipment during rest must
+    // neither change the previous lap nor restart sensors on every choice.
+    private function beginEquipment() as Void {
+        var last = _blocks[_sets - 1];
+        if (last.getEquipmentType() == _equipmentType
+            && last.getEquipmentCount() == _equipmentCount
+            && last.getEquipmentWeightGrams() == _equipmentWeightGrams)
+        {
+            return;
+        }
+        _mixed = true;
+        if (_swingCounting
+            && (last.getEquipmentType() == Equipment.TYPE_MACE || _equipmentType == Equipment.TYPE_MACE))
+        {
+            stopMotionCapture();
+            _swingCounter = newSwingCounter();
+            listenForMotion(true);
+            // Include the accelerometer fallback in the carry-forward.
+            _swingCounter.adjust(_swingsAtBlockStart);
+        }
     }
 
     // Valid before and during a session: pre-start it re-keys the smoothness
@@ -200,9 +230,7 @@ class WorkoutSession {
             var session = ActivityRecording.createSession(
                 {:name => getEquipmentLabel(), :sport => trainingSport(), :subSport => strengthSubSport()}
             );
-            // Equipment can change while idle (reloadEquipment doesn't touch
-            // the counter), so rebuild it now that the session - and the
-            // equipment it locks in - is final.
+            // The initial selection may differ from the saved default.
             _swingCounter = newSwingCounter();
             _fit.createCoreFields(session);
             recordSessionSummary();
@@ -390,12 +418,17 @@ class WorkoutSession {
         if (_swingDebugEnabled) {
             prepareSwingDebugFields(session);
         }
+        _exportEnabled = exportEnabled;
+        listenForMotion(swingEnabled);
+    }
+
+    private function listenForMotion(swingEnabled as Boolean) as Void {
         var sensorOptions = {:period => 1, :accelerometer => {:enabled => true, :sampleRate => 25}};
         // Mace's primary detector needs gyro data; export/debug also want it
         // when available. Most supported devices have a gyroscope, but the
         // fleet is broader than the one watch this has been physically
         // validated on, so it stays a request, not an assumption.
-        var gyroRequested = _equipmentType == Equipment.TYPE_MACE || exportEnabled || _swingDebugEnabled;
+        var gyroRequested = _equipmentType == Equipment.TYPE_MACE || _exportEnabled;
         if (gyroRequested) {
             sensorOptions[:gyroscope] = {:enabled => true, :sampleRate => 25};
         }
@@ -547,10 +580,12 @@ class WorkoutSession {
         // is the supported FIT boundary that preserves each completed set's
         // timestamp and duration for Garmin Connect and exported FIT analysis.
         var session = _session;
-        if (_fit.hasLapFields() && session != null && session.isRecording()) {
+        if (_fit.hasLapFields() && session != null) {
             _fit.writeLapBoundary(_sets, 1, block);
-            session.addLap();
-            _fit.prepareOpenLap(0);
+            if (session.isRecording()) {
+                session.addLap();
+                _fit.prepareOpenLap(0);
+            }
         }
         if (Attention has :vibrate) {
             Attention.vibrate(
@@ -590,6 +625,9 @@ class WorkoutSession {
     }
 
     function beginSmoothnessSet() as Void {
+        if (_sets > 0 && !_workOpen) {
+            beginEquipment();
+        }
         // Every work phase begins here (or in start()), so the swing counter
         // shares the boundary: swings during rest never count.
         _workOpen = true;
@@ -607,6 +645,15 @@ class WorkoutSession {
         if (session != null) {
             if (session.isRecording()) {
                 session.stop();
+            }
+            // A pending selection does not describe any work if saved in rest.
+            if (!_workOpen && _sets > 0) {
+                var last = _blocks[_sets - 1];
+                _equipmentType = last.getEquipmentType();
+                _equipmentCount = last.getEquipmentCount();
+                _equipmentWeightGrams = last.getEquipmentWeightGrams();
+                _movementType = last.getMovementType();
+                _workingSide = last.getWorkingSide();
             }
             recordBatteryUsed();
             recordSwingTotal();
@@ -662,6 +709,9 @@ class WorkoutSession {
     }
 
     function hasSmoothnessDelta() as Boolean {
+        if (_mixed) {
+            return false;
+        }
         if (getSmoothnessScore() >= 0) {
             return _smoothnessHistory.size() > 0;
         }
@@ -733,7 +783,7 @@ class WorkoutSession {
     private function saveSmoothnessSummary() as Void {
         var score = getSmoothnessScore();
         var windows = getSmoothnessWindows();
-        if (!_smoothnessEnabled || score < 0 || windows == 0) {
+        if (_mixed || !_smoothnessEnabled || score < 0 || windows == 0) {
             return;
         }
         _smoothnessHistory = Smoothness.appendSummary(_smoothnessHistory, score, windows);
@@ -749,6 +799,7 @@ class WorkoutSession {
     // Records one browsable history entry (date, implement, session and per-set
     // scores) for the on-watch History view. Kept separate from the trend list
     // above, which stays a like-for-like comparison keyed by implement.
+    (:history)
     private function appendHistoryLog() as Void {
         var score = getSmoothnessScore();
         if (_blocks.size() == 0) {
@@ -760,9 +811,9 @@ class WorkoutSession {
         }
         var rec = SmoothnessLog.record(
             Time.now().value(),
-            _equipmentType,
-            _equipmentCount,
-            _equipmentWeightGrams,
+            _mixed ? Equipment.TYPE_MIXED : _equipmentType,
+            _mixed ? 0 : _equipmentCount,
+            _mixed ? 0 : _equipmentWeightGrams,
             _movementType,
             _workingSide,
             score,
@@ -777,6 +828,11 @@ class WorkoutSession {
             Storage.setValue(SmoothnessLog.STORAGE_KEY, SmoothnessLog.append(log, rec));
         } catch (e) {}
     }
+
+    // The 96 KB build has no history reader. Avoid allocating an unread
+    // session log there, leaving the separate rhythm trend and FIT intact.
+    (:noHistory)
+    private function appendHistoryLog() as Void {}
 
     // Force-enables swing counting for challenge presets, where the rep
     // count is the point of the mode. Must be set before start().
@@ -827,13 +883,13 @@ class WorkoutSession {
     // serialized on some devices.
     private function recordSessionSummary() as Void {
         _fit.writeSessionSummary(
-            _equipmentType,
-            _equipmentCount,
-            _equipmentWeightGrams,
+            _mixed ? Equipment.TYPE_MIXED : _equipmentType,
+            _mixed ? 0 : _equipmentCount,
+            _mixed ? 0 : _equipmentWeightGrams,
             _watchWrist,
             getTotalWorkSeconds(),
             getTotalRestSeconds(),
-            Equipment.implementName(_equipmentType)
+            _mixed ? "Mixed" : Equipment.implementName(_equipmentType)
         );
     }
 
@@ -864,10 +920,11 @@ class WorkoutSession {
             session.discard();
             _session = null;
         }
-        _fit.reset();
+        _fit = new FitFields();
         _sets = 0;
         _blocks = [];
         _started = false;
+        _mixed = false;
         _startBattery = null;
         _smoothnessEnabled = false;
         _loadExposureEnabled = false;

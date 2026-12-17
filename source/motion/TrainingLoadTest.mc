@@ -3,7 +3,7 @@ import Toybox.Lang;
 import Toybox.Test;
 
 const TRAINING_LOAD_TEST_DAY = 86400;
-(:test)
+(:test, :history)
 function testTrainingLoadEmptyLogIsUnavailable(logger as Test.Logger) as Boolean {
     var log = [] as Array<Storage.ValueType>;
     Test.assertMessage(TrainingLoad.acuteChronicRatio(log, 2000000000) == null, "no history yields no ratio");
@@ -11,7 +11,7 @@ function testTrainingLoadEmptyLogIsUnavailable(logger as Test.Logger) as Boolean
     return true;
 }
 
-(:test)
+(:test, :history)
 function testTrainingLoadIgnoresSessionsOutsideTheChronicWindow(logger as Test.Logger) as Boolean {
     var now = 2000000000;
     var log = [] as Array<Storage.ValueType>;
@@ -26,7 +26,7 @@ function testTrainingLoadIgnoresSessionsOutsideTheChronicWindow(logger as Test.L
     return true;
 }
 
-(:test)
+(:test, :history)
 function testTrainingLoadSteadyWeekMatchesBaseline(logger as Test.Logger) as Boolean {
     var now = 2000000000;
     var log = [] as Array<Storage.ValueType>;
@@ -46,7 +46,7 @@ function testTrainingLoadSteadyWeekMatchesBaseline(logger as Test.Logger) as Boo
     return true;
 }
 
-(:test)
+(:test, :history)
 function testTrainingLoadSpikeAboveBaselineReadsHigh(logger as Test.Logger) as Boolean {
     var now = 2000000000;
     var log = [] as Array<Storage.ValueType>;
@@ -66,7 +66,7 @@ function testTrainingLoadSpikeAboveBaselineReadsHigh(logger as Test.Logger) as B
     return true;
 }
 
-(:test)
+(:test, :history)
 function testTrainingLoadQuietWeekAfterABusyMonthReadsLow(logger as Test.Logger) as Boolean {
     var now = 2000000000;
     var log = [] as Array<Storage.ValueType>;

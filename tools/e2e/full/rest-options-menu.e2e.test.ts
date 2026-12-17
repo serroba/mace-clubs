@@ -22,7 +22,7 @@ void describe("Rest options menu", () => {
         sim.close();
     });
 
-    it("offers movement, side, and discard during free-training rest", async () => {
+    it("offers movement, side, equipment, and discard during free-training rest", async () => {
         // Home -> Choose equipment (accept default: Mace).
         await sim.pressUntilChanged("select");
         // Choose equipment -> Choose movement (accept default: 360).
@@ -45,10 +45,11 @@ void describe("Rest options menu", () => {
 
         // The rows below the first, scrolled to rather than asserted where
         // they may not be. A button steps one row, but a swipe flings a touch
-        // list by a variable amount and overscrolls a three-item menu, so
+        // list by a variable amount and overscrolls a short menu, so
         // this presses until each is actually visible rather than a fixed
         // number of times.
         await sim.pressUntilVisible("down", "Side");
+        await sim.pressUntilVisible("down", "Equipment");
         await sim.pressUntilVisible("down", "Discard");
     });
 });
