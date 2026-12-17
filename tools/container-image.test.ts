@@ -71,7 +71,7 @@ void describe("the Connect IQ container image", () => {
 
     it("runs the unit-test matrix on an explicitly tagged image", () => {
         const ci = readFileSync(join(WORKFLOW_DIR, "ci.yml"), "utf8");
-        const job = ci.split(/^  test:$/m)[1]?.split(/^  [\w-]+:$/m)[0] ?? "";
+        const job = ci.split(/^ {2}test:$/m)[1]?.split(/^ {2}[\w-]+:$/m)[0] ?? "";
         assert.equal(taggedReferences("ci.yml", job).length, 1);
         assert.doesNotMatch(job, /uses:\s*matco\/action-connectiq-tester@/);
     });
