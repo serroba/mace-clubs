@@ -69,10 +69,8 @@ Also included:
 <!-- /generated:whatsnew -->
 
 ## Icon
-Upload `docs/brand/icon-1024.png` — the badge variant. Do not upload the app's
-launcher icon: it is a white silhouette on transparency, correct against the
-watch's black app list and invisible against the store's light grid. See
-[docs/brand.md](brand.md).
+Use `docs/brand/mace-clubs.jpg` for the store. Keep the white silhouette
+on the watch. See [brand guidance](brand.md).
 
 ## Category
 Health & Fitness
