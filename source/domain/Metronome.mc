@@ -100,7 +100,7 @@ class Metronome {
     // single uniform loop, loopB > 0 alternates the two (the club 4-2).
     // Each workout preset applies its own pattern through here on start.
     function applyPattern(loopA as Number, loopB as Number) as Void {
-        setPattern(loopB > 0 ? ([loopA, loopB] as Array<Number>) : ([loopA] as Array<Number>));
+        setPattern(loopB > 0 ? [loopA, loopB] as Array<Number> : ([loopA] as Array<Number>));
     }
 
     function setPattern(pattern as Array<Number>) as Void {
@@ -295,13 +295,11 @@ class Metronome {
                 ? clampNum(_vibeStrength + 40, MIN_VIBE, MAX_VIBE)
                 : _vibeStrength;
             if (cycleTop) {
-                Attention.vibrate(
-                    [
-                        new Attention.VibeProfile(strength, 180),
-                        new Attention.VibeProfile(0, 80),
-                        new Attention.VibeProfile(strength, 180)
-                    ]
-                );
+                Attention.vibrate([
+                    new Attention.VibeProfile(strength, 180),
+                    new Attention.VibeProfile(0, 80),
+                    new Attention.VibeProfile(strength, 180)
+                ]);
             } else {
                 Attention.vibrate([new Attention.VibeProfile(strength, accent ? 250 : 100)]);
             }

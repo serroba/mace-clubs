@@ -48,7 +48,7 @@ module Combo {
 
     // Hands alternate every full cycle, starting on the left.
     function handAt(beatNumber as Number, pattern as Array<Number>) as Number {
-        return (beatNumber - 1) / cycleBeats(pattern) % 2 == 0 ? HAND_LEFT : HAND_RIGHT;
+        return ((beatNumber - 1) / cycleBeats(pattern)) % 2 == 0 ? HAND_LEFT : HAND_RIGHT;
     }
 
     // Compact all-caps step names sized for the mid-swing glance.

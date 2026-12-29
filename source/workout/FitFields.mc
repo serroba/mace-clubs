@@ -421,7 +421,10 @@ class FitFields {
     }
 
     (:motionExport)
-    function createMotionExportFields(session as ActivityRecording.Session, includeSmoothness as Boolean) as Void {
+    function createMotionExportFields(
+        session as ActivityRecording.Session,
+        includeSmoothness as Boolean
+    ) as Void {
         _rmsField = session.createField(
             "accel_rms",
             FIELD_ID_ACCEL_RMS,

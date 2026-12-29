@@ -46,7 +46,7 @@ function testLayoutFitsThisScreen(logger as Test.Logger) as Boolean {
     var settings = System.getDeviceSettings();
     var w = settings.screenWidth;
     var h = settings.screenHeight;
-    var footerY = h * 68 / 100;
+    var footerY = (h * 68) / 100;
 
     // The footer must spread with the screen rather than huddle in the middle:
     // the reference screen spans 100 of 176px (56%), and a footer squeezed
@@ -54,13 +54,13 @@ function testLayoutFitsThisScreen(logger as Test.Logger) as Boolean {
     var left = Layout.columnX(w, h, 0, 3, Layout.COLUMN_PITCH, footerY);
     var right = Layout.columnX(w, h, 2, 3, Layout.COLUMN_PITCH, footerY);
     Test.assertMessage(
-        (right - left) * 100 / w >= 40,
-        Lang.format("footer spans only $1$% of a $2$px screen", [(right - left) * 100 / w, w])
+        ((right - left) * 100) / w >= 40,
+        Lang.format("footer spans only $1$% of a $2$px screen", [((right - left) * 100) / w, w])
     );
 
     // Every column centre stays inside the drawable width - on a round screen
     // that is the chord at the row's height, not the full diameter.
-    var rows = [h * 68 / 100, h * 84 / 100, h * 72 / 100, h * 87 / 100] as Array<Number>;
+    var rows = [(h * 68) / 100, (h * 84) / 100, (h * 72) / 100, (h * 87) / 100] as Array<Number>;
     for (var r = 0; r < rows.size(); r++) {
         var half = Layout.usableHalfWidth(w, h, rows[r]);
         for (var c = 0; c < 3; c++) {
@@ -75,7 +75,7 @@ function testLayoutFitsThisScreen(logger as Test.Logger) as Boolean {
     // The chord maths itself: a round screen narrows towards the bottom, a
     // rectangle or semi-octagon does not.
     var middle = Layout.usableHalfWidth(w, h, h / 2);
-    var nearBottom = Layout.usableHalfWidth(w, h, h * 92 / 100);
+    var nearBottom = Layout.usableHalfWidth(w, h, (h * 92) / 100);
     Test.assertEqualMessage(middle, w / 2, "the widest row is the full half-width");
     if (Layout.isRound()) {
         Test.assertMessage(
@@ -140,7 +140,7 @@ function testReferenceScreenLayoutIsUnchanged(logger as Test.Logger) as Boolean 
 // Text-width assertions need a Dc to measure with. This is the check that
 // catches "setrndshr" directly: at the old fixed 50px pitch, "sets" "rnds"
 // "hr" overlap on any screen much wider than the Instinct's.
-(:test, :offscreenRender)
+(:test :offscreenRender)
 function testRenderedTextDoesNotCollide(logger as Test.Logger) as Boolean {
     var dc = RenderTestSupport.offscreenDc();
     var settings = System.getDeviceSettings();
@@ -149,7 +149,7 @@ function testRenderedTextDoesNotCollide(logger as Test.Logger) as Boolean {
 
     // Each row: y, pitch, font, widest realistic content per slot. "888"
     // covers a three-digit swing count or heart rate.
-    var valueY = h * 68 / 100;
+    var valueY = (h * 68) / 100;
     var rows = [
         [valueY, Layout.COLUMN_PITCH, Graphics.FONT_MEDIUM, ["888", "888", "888"]],
         [
@@ -158,8 +158,8 @@ function testRenderedTextDoesNotCollide(logger as Test.Logger) as Boolean {
             Graphics.FONT_TINY,
             ["sets", "rnds", "hr"]
         ],
-        [h * 87 / 100, Layout.SUBWINDOW_COLUMN_PITCH, Graphics.FONT_TINY, ["total", "hr"]],
-        [h * 84 / 100, Layout.SUBWINDOW_FREE_COLUMN_PITCH, Graphics.FONT_TINY, ["sets", "swng"]]
+        [(h * 87) / 100, Layout.SUBWINDOW_COLUMN_PITCH, Graphics.FONT_TINY, ["total", "hr"]],
+        [(h * 84) / 100, Layout.SUBWINDOW_FREE_COLUMN_PITCH, Graphics.FONT_TINY, ["sets", "swng"]]
     ] as Array<Array>;
 
     for (var r = 0; r < rows.size(); r++) {
@@ -200,12 +200,13 @@ function testRenderedTextDoesNotCollide(logger as Test.Logger) as Boolean {
     var fonts = Layout.numberFonts();
     for (var f = 0; f < fonts.size(); f++) {
         Test.assertMessage(
-            h * 32 / 100 + Graphics.getFontHeight(fonts[f]) <= Layout.labelBelow(w, h * 32 / 100, fonts[f]),
+            (h * 32) / 100 + Graphics.getFontHeight(fonts[f])
+                <= Layout.labelBelow(w, (h * 32) / 100, fonts[f]),
             Lang.format("headline face $1$ overruns its own caption", [f])
         );
     }
-    var slotForSmallest = h * 68 / 100
-        - h * 32 / 100
+    var slotForSmallest = (h * 68) / 100
+        - (h * 32) / 100
         - Graphics.getFontHeight(Graphics.FONT_TINY)
         - Layout.scaled(w, Layout.LABEL_GAP);
     var smallest = Graphics.getFontHeight(fonts[fonts.size() - 1]);
@@ -239,8 +240,8 @@ function testRenderedTextDoesNotCollide(logger as Test.Logger) as Boolean {
 
     // The headline face fitFont picks must fit its slot by width as well as
     // height, for the numeric values and the lettered rest-page ones alike.
-    var topY = h * 32 / 100;
-    var slot = h * 68 / 100
+    var topY = (h * 32) / 100;
+    var slot = (h * 68) / 100
         - topY
         - Graphics.getFontHeight(Graphics.FONT_TINY)
         - Layout.scaled(w, Layout.LABEL_GAP);
@@ -270,14 +271,18 @@ function testRenderedTextDoesNotCollide(logger as Test.Logger) as Boolean {
     // head. The 208px Forerunner 55 drew the tail of "MENU opens settings"
     // past the edge of the display before fitCentredLine stepped the face
     // down; nothing about that was visible at the Instinct's 176.
-    var smallFaces = [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
+    var smallFaces = [
+        Graphics.FONT_SMALL,
+        Graphics.FONT_TINY,
+        Graphics.FONT_XTINY
+    ] as Array<Graphics.FontDefinition>;
     var tinyFaces = [Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
     var lines = [
-        [h * 35 / 100, smallFaces, "REP MODE"],
-        [h * 49 / 100, tinyFaces, "180 bpm | 10/10 x4"],
-        [h * 55 / 100, smallFaces, "SELECT to start"],
-        [h * 75 / 100, tinyFaces, "MENU opens settings"],
-        [h * 88 / 100, tinyFaces, "smooth 88 same"]
+        [(h * 35) / 100, smallFaces, "REP MODE"],
+        [(h * 49) / 100, tinyFaces, "180 bpm | 10/10 x4"],
+        [(h * 55) / 100, smallFaces, "SELECT to start"],
+        [(h * 75) / 100, tinyFaces, "MENU opens settings"],
+        [(h * 88) / 100, tinyFaces, "smooth 88 same"]
     ] as Array<Array>;
     for (var i = 0; i < lines.size(); i++) {
         var lineY = lines[i][0] as Number;

@@ -58,7 +58,7 @@ module Motion {
         var dynamicPeak = 0.0;
         for (var j = 0; j < n; j++) {
             var d = (mags[j] as Float) - mean;
-            var sign = d > 0.0 ? 1 : (d < 0.0 ? -1 : 0);
+            var sign = d > 0.0 ? 1 : d < 0.0 ? -1 : 0;
             if (sign != 0 && lastSign != 0 && sign != lastSign) {
                 zc++;
             }

@@ -40,7 +40,11 @@ function testWeightVolumeAccountsForImplementQuantity(logger as Test.Logger) as 
         100,
         "pair of clubs uses both implements"
     );
-    Test.assertEqualMessage(LoadExposure.weightVolumeKgSwings(4000, 1, -1), 0, "unknown swings have no volume");
+    Test.assertEqualMessage(
+        LoadExposure.weightVolumeKgSwings(4000, 1, -1),
+        0,
+        "unknown swings have no volume"
+    );
     Test.assertEqualMessage(LoadExposure.weightVolumeKgSwings(0, 1, 20), 0, "zero weight has no volume");
     Test.assertEqualMessage(
         LoadExposure.weightVolumeKgSwings(4000, 0, 20),

@@ -50,7 +50,7 @@ module Layout {
 
     // Scales a length measured on the reference screen to this screen width.
     function scaled(screenWidth as Number, referencePixels as Number) as Number {
-        return referencePixels * screenWidth / REFERENCE_WIDTH;
+        return (referencePixels * screenWidth) / REFERENCE_WIDTH;
     }
 
     // Centre x of column `index` of `count`, spread symmetrically about the
@@ -198,7 +198,12 @@ module Layout {
     // Text faces, largest first - for a headline value with letters in it
     // (combo status, "42 sw", "load 1.2k").
     function textFonts() as Array<Graphics.FontDefinition> {
-        return [Graphics.FONT_LARGE, Graphics.FONT_MEDIUM, Graphics.FONT_SMALL, Graphics.FONT_TINY] as Array<Graphics.FontDefinition>;
+        return [
+            Graphics.FONT_LARGE,
+            Graphics.FONT_MEDIUM,
+            Graphics.FONT_SMALL,
+            Graphics.FONT_TINY
+        ] as Array<Graphics.FontDefinition>;
     }
 
     // y of a label drawn under a value: directly below the value's real
@@ -210,7 +215,11 @@ module Layout {
     // matters for the tests: CI's Linux simulator cannot rasterize device
     // fonts into an offscreen bitmap at all (see RenderTestSupport), so
     // anything requiring a Dc can only be asserted locally.
-    function labelBelow(screenWidth as Number, valueY as Number, valueFont as Graphics.FontDefinition) as Number {
+    function labelBelow(
+        screenWidth as Number,
+        valueY as Number,
+        valueFont as Graphics.FontDefinition
+    ) as Number {
         return valueY + Graphics.getFontHeight(valueFont) + scaled(screenWidth, LABEL_GAP);
     }
 }

@@ -45,19 +45,19 @@ class WeightEditorView extends WatchUi.View {
         var h = dc.getHeight();
         dc.drawText(
             cx,
-            h * 18 / 100,
+            (h * 18) / 100,
             Graphics.FONT_SMALL,
             Equipment.implementName(_kind).toUpper() + " WEIGHT",
             Graphics.TEXT_JUSTIFY_CENTER
         );
-        dc.drawText(cx, h * 40 / 100, Graphics.FONT_NUMBER_MEDIUM, label(), Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(cx, (h * 40) / 100, Graphics.FONT_NUMBER_MEDIUM, label(), Graphics.TEXT_JUSTIFY_CENTER);
         dc.drawText(
             cx,
-            h * 68 / 100,
+            (h * 68) / 100,
             Graphics.FONT_TINY,
             Lang.format("$1$: 0.5", [DeviceInput.pageLabel()]),
             Graphics.TEXT_JUSTIFY_CENTER
         );
-        dc.drawText(cx, h * 80 / 100, Graphics.FONT_TINY, "SELECT: save", Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(cx, (h * 80) / 100, Graphics.FONT_TINY, "SELECT: save", Graphics.TEXT_JUSTIFY_CENTER);
     }
 }

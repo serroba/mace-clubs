@@ -81,7 +81,10 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
         if (id.equals("history")) {
             openHistory();
         } else if (id.equals("circleShows")) {
-            Application.Properties.setValue("circleShows", SettingsMenu.numProp("circleShows", 0) == 0 ? 1 : 0);
+            Application.Properties.setValue(
+                "circleShows",
+                SettingsMenu.numProp("circleShows", 0) == 0 ? 1 : 0
+            );
             item.setLabel(SettingsMenu.cornerLabel());
         } else if (id.equals("cueMode")) {
             Application.Properties.setValue("cueMode", (SettingsMenu.numProp("cueMode", 0) + 1) % 3);

@@ -116,7 +116,7 @@ module Equipment {
     }
 
     function gramsFromEditorTenths(tenths as Number, pounds as Boolean) as Number {
-        return pounds ? tenths * 453592 / 10000 : tenths * 100;
+        return pounds ? (tenths * 453592) / 10000 : tenths * 100;
     }
 
     function labelFor(kind as Number, quantity as Number, grams as Number) as String {

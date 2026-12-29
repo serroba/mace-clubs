@@ -21,7 +21,7 @@ import Toybox.Test;
 // This optimizes against only two labelled gyro recordings (recB, recC) - a
 // real overfitting risk on N=2. Treat its output as a starting point for
 // physical validation on more recordings, not a settled answer.
-(:test, :swingTuning)
+(:test :swingTuning)
 module SwingTuningSearch {
     const REC_B_REAL = [5, 5, 10, 10];
     const REC_C_REAL = [60, 60];

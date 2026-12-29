@@ -64,7 +64,7 @@ class HistoryDetailView extends WatchUi.View {
         var equipment = SmoothnessLog.equipmentLabel(_rec, _index);
         dc.drawText(
             headerX,
-            h * 12 / 100,
+            (h * 12) / 100,
             Graphics.FONT_TINY,
             HistoryMenu.stamp(SmoothnessLog.epochOf(_rec)),
             Graphics.TEXT_JUSTIFY_CENTER
@@ -83,7 +83,7 @@ class HistoryDetailView extends WatchUi.View {
             headerWidth,
             h
         );
-        dc.drawText(headerX, h * 22 / 100, equipmentFont, equipment, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(headerX, (h * 22) / 100, equipmentFont, equipment, Graphics.TEXT_JUSTIFY_CENTER);
 
         // The side tag goes only where there is room for it. "Mill | Both"
         // fits the clear area beside the cut-out and "Flow / other | Both"
@@ -108,7 +108,7 @@ class HistoryDetailView extends WatchUi.View {
         if (_index < 0 && SmoothnessLog.eqTypeOf(_rec) == Equipment.TYPE_MIXED) {
             movement = "";
         }
-        dc.drawText(headerX, h * 31 / 100, Graphics.FONT_XTINY, movement, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(headerX, (h * 31) / 100, Graphics.FONT_XTINY, movement, Graphics.TEXT_JUSTIFY_CENTER);
 
         if (_index < 0) {
             drawOverview(dc, cx, h);
@@ -121,7 +121,7 @@ class HistoryDetailView extends WatchUi.View {
         var score = SmoothnessLog.scoreOf(_rec);
         dc.drawText(
             cx,
-            h * 43 / 100,
+            (h * 43) / 100,
             Graphics.FONT_SMALL,
             score < 0 ? "rhythm --" : Lang.format("rhythm $1$", [score]),
             Graphics.TEXT_JUSTIFY_CENTER
@@ -129,14 +129,14 @@ class HistoryDetailView extends WatchUi.View {
         if (SmoothnessLog.hasDetails(_rec)) {
             dc.drawText(
                 cx,
-                h * 58 / 100,
+                (h * 58) / 100,
                 Graphics.FONT_TINY,
                 Lang.format("$1$ sets | $2$ work", [_count, formatSecs(SmoothnessLog.totalWorkOf(_rec))]),
                 Graphics.TEXT_JUSTIFY_CENTER
             );
             dc.drawText(
                 cx,
-                h * 69 / 100,
+                (h * 69) / 100,
                 Graphics.FONT_TINY,
                 Lang.format("$1$ rest", [formatSecs(SmoothnessLog.totalRestOf(_rec))]),
                 Graphics.TEXT_JUSTIFY_CENTER
@@ -144,7 +144,7 @@ class HistoryDetailView extends WatchUi.View {
         } else {
             dc.drawText(
                 cx,
-                h * 62 / 100,
+                (h * 62) / 100,
                 Graphics.FONT_TINY,
                 Lang.format("$1$ saved sets", [_count]),
                 Graphics.TEXT_JUSTIFY_CENTER
@@ -152,7 +152,7 @@ class HistoryDetailView extends WatchUi.View {
         }
         dc.drawText(
             cx,
-            h * 86 / 100,
+            (h * 86) / 100,
             Graphics.FONT_XTINY,
             _count > 0 ? "DOWN: set details" : "BACK: exit",
             Graphics.TEXT_JUSTIFY_CENTER
@@ -163,7 +163,7 @@ class HistoryDetailView extends WatchUi.View {
         var score = SmoothnessLog.setScoreOf(_rec, _index);
         dc.drawText(
             cx,
-            h * 41 / 100,
+            (h * 41) / 100,
             Graphics.FONT_TINY,
             Lang.format(
                 "SET $1$/$2$ | $3$",
@@ -173,7 +173,7 @@ class HistoryDetailView extends WatchUi.View {
         );
         dc.drawText(
             cx,
-            h * 53 / 100,
+            (h * 53) / 100,
             Graphics.FONT_TINY,
             Lang.format(
                 "W$1$  R$2$",
@@ -186,7 +186,7 @@ class HistoryDetailView extends WatchUi.View {
         );
         dc.drawText(
             cx,
-            h * 65 / 100,
+            (h * 65) / 100,
             Graphics.FONT_TINY,
             score < 0 ? "rhythm --" : Lang.format("rhythm $1$", [score]),
             Graphics.TEXT_JUSTIFY_CENTER
@@ -197,10 +197,10 @@ class HistoryDetailView extends WatchUi.View {
         if (exposure >= 0) {
             load = Lang.format("$1$ | L$2$", [load, LoadExposure.compactLabel(exposure)]);
         }
-        dc.drawText(cx, h * 76 / 100, Graphics.FONT_XTINY, load, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(cx, (h * 76) / 100, Graphics.FONT_XTINY, load, Graphics.TEXT_JUSTIFY_CENTER);
         dc.drawText(
             cx,
-            h * 88 / 100,
+            (h * 88) / 100,
             Graphics.FONT_XTINY,
             Lang.format("$1$: pages", [DeviceInput.pageLabel()]),
             Graphics.TEXT_JUSTIFY_CENTER

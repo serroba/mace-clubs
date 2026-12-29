@@ -2,7 +2,7 @@ import Toybox.Application.Storage;
 import Toybox.Lang;
 import Toybox.Test;
 
-(:test, :history)
+(:test :history)
 function testSmoothnessLogRecordRoundTrips(logger as Test.Logger) as Boolean {
     var rec = SmoothnessLog.record(
         1700000000,
@@ -28,7 +28,7 @@ function testSmoothnessLogRecordRoundTrips(logger as Test.Logger) as Boolean {
     return true;
 }
 
-(:test, :history)
+(:test :history)
 function testSmoothnessLogAppendIsBounded(logger as Test.Logger) as Boolean {
     var log = [] as Array<Storage.ValueType>;
     for (var i = 0; i < SmoothnessLog.MAX_SESSIONS + 5; i++) {
@@ -59,7 +59,7 @@ function testSmoothnessLogAppendIsBounded(logger as Test.Logger) as Boolean {
     return true;
 }
 
-(:test, :history)
+(:test :history)
 function testSmoothnessLogTruncatesSets(logger as Test.Logger) as Boolean {
     var many = [] as Array<Number>;
     for (var i = 0; i < SmoothnessLog.MAX_SETS + 10; i++) {
@@ -80,7 +80,7 @@ function testSmoothnessLogTruncatesSets(logger as Test.Logger) as Boolean {
     return true;
 }
 
-(:test, :history)
+(:test :history)
 function testDetailedHistoryKeepsWorkoutAndBlockMetrics(logger as Test.Logger) as Boolean {
     var first = new WorkBlockSummary(
         1,
@@ -134,13 +134,19 @@ function testDetailedHistoryKeepsWorkoutAndBlockMetrics(logger as Test.Logger) a
     var mixed = SmoothnessLog.record(1700000000, Equipment.TYPE_MIXED, 0, 0, 0, 0, 65, [60, 70]);
     mixed = SmoothnessLog.withDetails(mixed, 240, 90, [first, second]);
     Test.assertEqual(SmoothnessLog.equipmentLabel(mixed, -1), "Mixed");
-    Test.assertEqual(SmoothnessLog.equipmentLabel(mixed, 0), Equipment.labelFor(Equipment.TYPE_CLUBS, 2, 4000));
-    Test.assertEqual(SmoothnessLog.equipmentLabel(mixed, 1), Equipment.labelFor(Equipment.TYPE_CLUBS, 1, 4000));
+    Test.assertEqual(
+        SmoothnessLog.equipmentLabel(mixed, 0),
+        Equipment.labelFor(Equipment.TYPE_CLUBS, 2, 4000)
+    );
+    Test.assertEqual(
+        SmoothnessLog.equipmentLabel(mixed, 1),
+        Equipment.labelFor(Equipment.TYPE_CLUBS, 1, 4000)
+    );
     Test.assertEqual(SmoothnessLog.blockSwingsOf(mixed, 0), 42);
     return true;
 }
 
-(:test, :history)
+(:test :history)
 function testLegacyHistoryHasSafeDetailFallbacks(logger as Test.Logger) as Boolean {
     var rec = SmoothnessLog.record(
         1,

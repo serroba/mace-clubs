@@ -57,7 +57,7 @@ module SummaryText {
                 : workout.getSetSmoothnessScore(index);
             var compactSmooth = smooth.equals("")
                 ? ""
-                : (smoothScore < 0 ? "smooth --" : Lang.format("S$1$", [smoothScore]));
+                : smoothScore < 0 ? "smooth --" : Lang.format("S$1$", [smoothScore]);
             if (!compactSwings.equals("") && !compactSmooth.equals("")) {
                 return Lang.format("$1$ $2$ $3$", [compactSwings, compactSmooth, ld]);
             }

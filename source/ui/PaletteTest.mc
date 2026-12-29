@@ -10,8 +10,8 @@ import Toybox.Test;
 // rather than a blank line on an Instinct.
 (:test)
 function testAccentSurvivesATwoColourPanel(logger as Test.Logger) as Boolean {
-    var r = Palette.ACCENT >> 16 & 0xFF;
-    var g = Palette.ACCENT >> 8 & 0xFF;
+    var r = (Palette.ACCENT >> 16) & 0xFF;
+    var g = (Palette.ACCENT >> 8) & 0xFF;
     var b = Palette.ACCENT & 0xFF;
 
     // Squared distance is enough; the comparison is all that matters.

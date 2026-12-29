@@ -64,7 +64,16 @@ module SmoothnessLog {
         if (n > MAX_SETS) {
             n = MAX_SETS;
         }
-        var rec = [epoch, eqType, eqCount, weightG, moveType, side, sessionScore, n] as Array<Storage.ValueType>;
+        var rec = [
+            epoch,
+            eqType,
+            eqCount,
+            weightG,
+            moveType,
+            side,
+            sessionScore,
+            n
+        ] as Array<Storage.ValueType>;
         for (var i = 0; i < n; i++) {
             rec.add(setScores[i]);
         }
@@ -111,7 +120,10 @@ module SmoothnessLog {
     }
 
     // Pure: append newest at the end, dropping the oldest beyond MAX_SESSIONS.
-    function append(log as Array<Storage.ValueType>, rec as Array<Storage.ValueType>) as Array<Storage.ValueType> {
+    function append(
+        log as Array<Storage.ValueType>,
+        rec as Array<Storage.ValueType>
+    ) as Array<Storage.ValueType> {
         var result = [] as Array<Storage.ValueType>;
         var start = log.size() >= MAX_SESSIONS ? log.size() - MAX_SESSIONS + 1 : 0;
         for (var i = start; i < log.size(); i++) {
@@ -259,7 +271,12 @@ module SmoothnessLog {
         return IDX_SETS + setCountOf(rec);
     }
 
-    function blockField(rec as Array<Storage.ValueType>, index as Number, offset as Number, fallback as Number) as Number {
+    function blockField(
+        rec as Array<Storage.ValueType>,
+        index as Number,
+        offset as Number,
+        fallback as Number
+    ) as Number {
         if (index < 0 || index >= blockCountOf(rec)) {
             return fallback;
         }

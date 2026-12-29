@@ -227,9 +227,11 @@ class WorkoutSession {
 
     function start() as Void {
         if (_session == null) {
-            var session = ActivityRecording.createSession(
-                {:name => getEquipmentLabel(), :sport => trainingSport(), :subSport => strengthSubSport()}
-            );
+            var session = ActivityRecording.createSession({
+                :name     => getEquipmentLabel(),
+                :sport    => trainingSport(),
+                :subSport => strengthSubSport()
+            });
             // The initial selection may differ from the saved default.
             _swingCounter = newSwingCounter();
             _fit.createCoreFields(session);
@@ -271,13 +273,21 @@ class WorkoutSession {
     private function recordMotionExport(f as Dictionary) as Void {}
 
     (:motionExport)
-    private function recordGyroPeak(gyroX as Array<Float>, gyroY as Array<Float>, gyroZ as Array<Float>) as Void {
+    private function recordGyroPeak(
+        gyroX as Array<Float>,
+        gyroY as Array<Float>,
+        gyroZ as Array<Float>
+    ) as Void {
         var g = Motion.gyroFeatures(gyroX, gyroY, gyroZ);
         _fit.writeGyroPeak(g[:peak] as Float);
     }
 
     (:noMotionExport)
-    private function recordGyroPeak(gyroX as Array<Float>, gyroY as Array<Float>, gyroZ as Array<Float>) as Void {}
+    private function recordGyroPeak(
+        gyroX as Array<Float>,
+        gyroY as Array<Float>,
+        gyroZ as Array<Float>
+    ) as Void {}
 
     // Swing calibration logging, in the four places the session touches it.
     //
@@ -334,7 +344,11 @@ class WorkoutSession {
     private function recordSwingDebugAccel(accel as Sensor.AccelerometerData, min as Number) as Void {}
 
     (:swingDebug)
-    private function recordSwingDebugGyro(gyroX as Array<Float>, gyroY as Array<Float>, gyroZ as Array<Float>) as Void {
+    private function recordSwingDebugGyro(
+        gyroX as Array<Float>,
+        gyroY as Array<Float>,
+        gyroZ as Array<Float>
+    ) as Void {
         // Stride must match FitFields.GYRO_AXIS_SAMPLE_COUNT, which sizes
         // the gyro_x/y/z fields this feeds.
         var gyroAxisStride = 2;
@@ -346,7 +360,11 @@ class WorkoutSession {
     }
 
     (:noSwingDebug)
-    private function recordSwingDebugGyro(gyroX as Array<Float>, gyroY as Array<Float>, gyroZ as Array<Float>) as Void {}
+    private function recordSwingDebugGyro(
+        gyroX as Array<Float>,
+        gyroY as Array<Float>,
+        gyroZ as Array<Float>
+    ) as Void {}
 
     // Phase-1 motion research (opt-in via the motionCapture setting):
     // stream the accelerometer at 25Hz and log per-second features to
@@ -588,13 +606,11 @@ class WorkoutSession {
             }
         }
         if (Attention has :vibrate) {
-            Attention.vibrate(
-                [
-                    new Attention.VibeProfile(100, 80),
-                    new Attention.VibeProfile(0, 80),
-                    new Attention.VibeProfile(100, 80)
-                ]
-            );
+            Attention.vibrate([
+                new Attention.VibeProfile(100, 80),
+                new Attention.VibeProfile(0, 80),
+                new Attention.VibeProfile(100, 80)
+            ]);
         }
     }
 

@@ -41,7 +41,12 @@ module Intervals {
         return set;
     }
 
-    function actionsForTransition(oldPhase as Number, oldSet as Number, phase as Number, set as Number) as Dictionary {
+    function actionsForTransition(
+        oldPhase as Number,
+        oldSet as Number,
+        phase as Number,
+        set as Number
+    ) as Dictionary {
         var setsToAdd = completedSetsInState(phase, set) - completedSetsInState(oldPhase, oldSet);
         if (setsToAdd < 0) {
             setsToAdd = 0;
@@ -107,7 +112,7 @@ module Intervals {
             var set = t / cycle;
             var within = t - set * cycle;
 
-            if (set >= _sets || set == _sets - 1 && within >= _workSecs) {
+            if (set >= _sets || (set == _sets - 1 && within >= _workSecs)) {
                 return {:phase => PHASE_DONE, :set => _sets, :remaining => 0};
             }
             if (within < _workSecs) {

@@ -52,7 +52,7 @@ module LoadExposure {
         if (weightGrams <= 0 || quantity <= 0 || swings <= 0) {
             return 0;
         }
-        return weightGrams * quantity * swings / 1000;
+        return (weightGrams * quantity * swings) / 1000;
     }
 
     // Compact label for the 176 px paused/completed summary line.

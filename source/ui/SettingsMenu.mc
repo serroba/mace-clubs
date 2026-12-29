@@ -44,7 +44,9 @@ module SettingsMenu {
         menu.addItem(new WatchUi.MenuItem(workingSideLabel(), null, "workingSide", null));
         addCueItem(menu);
         addCustomWorkoutItem(menu);
-        menu.addItem(new WatchUi.MenuItem(equipmentWeightLabel(Equipment.TYPE_MACE), null, "maceWeight", null));
+        menu.addItem(
+            new WatchUi.MenuItem(equipmentWeightLabel(Equipment.TYPE_MACE), null, "maceWeight", null)
+        );
         addOtherWeightAndSoundItems(menu);
         menu.addItem(
             new WatchUi.ToggleMenuItem(

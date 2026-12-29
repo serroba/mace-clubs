@@ -91,7 +91,7 @@ module SwingSeries {
                 _events = _events.slice(1, null);
             }
             var seconds = _events.size();
-            var cadence = seconds == 0 ? 0 : _windowTotal * 60 / seconds;
+            var cadence = seconds == 0 ? 0 : (_windowTotal * 60) / seconds;
             // swing_cadence is a UINT8. A count can legitimately exceed one per
             // second (the club detector counts movements), so clamp rather than
             // let the field wrap silently the way it just did.

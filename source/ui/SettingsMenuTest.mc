@@ -1,7 +1,7 @@
 import Toybox.Lang;
 import Toybox.Test;
 
-(:test, :fullSettings)
+(:test :fullSettings)
 function testSettingsMenuCornerLabels(logger as Test.Logger) as Boolean {
     Test.assertEqualMessage(SettingsMenu.cornerLabelFor(0), "Corner: rounds", "rounds label is compact");
     Test.assertEqualMessage(SettingsMenu.cornerLabelFor(1), "Corner: HR", "heart-rate label is compact");
@@ -16,7 +16,7 @@ function testSettingsMenuTrainingModeLabels(logger as Test.Logger) as Boolean {
     return true;
 }
 
-(:test, :fullSettings)
+(:test :fullSettings)
 function testSettingsMenuCueLabels(logger as Test.Logger) as Boolean {
     Test.assertEqualMessage(SettingsMenu.cueLabelFor(0), "Cues: every loop", "loop cue label is compact");
     Test.assertEqualMessage(SettingsMenu.cueLabelFor(1), "Cues: every beat", "beat cue label is compact");
@@ -31,7 +31,7 @@ function testSettingsMenuWristLabels(logger as Test.Logger) as Boolean {
     return true;
 }
 
-(:test, :fullSettings)
+(:test :fullSettings)
 function testFullSettingsLabelsMatchTheirValues(logger as Test.Logger) as Boolean {
     Test.assertEqualMessage(
         SettingsMenu.aboutLabel(),

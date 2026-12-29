@@ -24,7 +24,10 @@ module HistoryMenu {
         if (ratio != null) {
             menu.addItem(
                 new WatchUi.MenuItem(
-                    Lang.format("Load: $1$x $2$", [(ratio as Float).format("%.1f"), TrainingLoad.label(ratio)]),
+                    Lang.format(
+                        "Load: $1$x $2$",
+                        [(ratio as Float).format("%.1f"), TrainingLoad.label(ratio)]
+                    ),
                     null,
                     "loadRatio",
                     null

@@ -18,7 +18,11 @@ module TrainingLoad {
     // `nowEpoch` (inclusive). Sessions with no exposure data (legacy records,
     // or load-exposure disabled) contribute nothing rather than skewing the
     // total negative.
-    function totalExposureWithin(log as Array<Storage.ValueType>, nowEpoch as Number, days as Number) as Number {
+    function totalExposureWithin(
+        log as Array<Storage.ValueType>,
+        nowEpoch as Number,
+        days as Number
+    ) as Number {
         var cutoff = nowEpoch - days * SECONDS_PER_DAY;
         var total = 0;
         for (var i = 0; i < log.size(); i++) {
