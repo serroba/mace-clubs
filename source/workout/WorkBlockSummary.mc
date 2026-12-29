@@ -20,6 +20,7 @@ class WorkBlockSummary {
     private var _motionPeak as Number = -1;
     private var _activeSeconds as Number = -1;
 
+    // rafiki: ignore[too-many-arguments] one per summary field, within the nine CIQ 3.1 allows
     function initialize(
         setNumber as Number,
         workSeconds as Number,

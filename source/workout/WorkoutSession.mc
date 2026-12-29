@@ -314,7 +314,9 @@ class WorkoutSession {
             if (debug instanceof Boolean) {
                 return debug;
             }
-        } catch (e) {}
+        } catch (e) {
+            // An unreadable property leaves debug recording off.
+        }
         return false;
     }
 
@@ -389,7 +391,9 @@ class WorkoutSession {
             if (load instanceof Boolean) {
                 _loadExposureEnabled = load;
             }
-        } catch (e) {}
+        } catch (e) {
+            // Unreadable properties keep the current settings.
+        }
         debugEnabled = swingDebugRequested();
         if (debugEnabled) {
             exportEnabled = true;
@@ -413,7 +417,9 @@ class WorkoutSession {
                 if (sc instanceof Boolean) {
                     swingEnabled = sc;
                 }
-            } catch (e) {}
+            } catch (e) {
+                // An unreadable property leaves swing counting off.
+            }
         }
         if (!exportEnabled && !_smoothnessEnabled && !swingEnabled && !_loadExposureEnabled) {
             return;
@@ -473,7 +479,9 @@ class WorkoutSession {
                         _swingCounter = SwingCounter.defaultCounter();
                     }
                     return;
-                } catch (e2) {}
+                } catch (e2) {
+                    // Handled below, the same as when no gyroscope was requested.
+                }
             }
             // no high-rate accel on this device; features stay unwritten
             _loadExposureEnabled = false;
@@ -809,7 +817,9 @@ class WorkoutSession {
                 stored.add(_smoothnessHistory[i]);
             }
             Storage.setValue(_smoothnessHistoryKey, stored);
-        } catch (e) {}
+        } catch (e) {
+            // Losing the trend must never cost the finished workout.
+        }
     }
 
     // Records one browsable history entry (date, implement, session and per-set
@@ -842,7 +852,9 @@ class WorkoutSession {
                 ? stored as Array<Storage.ValueType>
                 : [] as Array<Storage.ValueType>;
             Storage.setValue(SmoothnessLog.STORAGE_KEY, SmoothnessLog.append(log, rec));
-        } catch (e) {}
+        } catch (e) {
+            // Losing the history entry must never cost the finished workout.
+        }
     }
 
     // The 96 KB build has no history reader. Avoid allocating an unread

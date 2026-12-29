@@ -150,7 +150,9 @@ module Equipment {
             if (value instanceof Number) {
                 return value;
             }
-        } catch (e) {}
+        } catch (e) {
+            // An unreadable property keeps the default.
+        }
         return fallback;
     }
 }

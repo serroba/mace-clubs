@@ -90,7 +90,9 @@ class Metronome {
             if (cm instanceof Number) {
                 setCueMode(cm);
             }
-        } catch (e) {}
+        } catch (e) {
+            // An unreadable property keeps the current cue settings.
+        }
     }
 
     // Rounds derive exactly from the beat count: the metronome defines

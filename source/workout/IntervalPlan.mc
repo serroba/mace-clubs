@@ -221,7 +221,9 @@ module Presets {
             if (bpr2 instanceof Number) {
                 b = clamp(bpr2, 0, 16);
             }
-        } catch (e) {}
+        } catch (e) {
+            // An unreadable property keeps the default.
+        }
         return [a, b] as Array<Number>;
     }
 
@@ -256,7 +258,9 @@ module Presets {
             if (rs instanceof Number) {
                 restSeconds = clamp(rs, 0, 59);
             }
-        } catch (e) {}
+        } catch (e) {
+            // An unreadable property keeps the default.
+        }
         var work = clamp(workMinutes * 60 + workSeconds, 10, 3600);
         var rest = clamp(restMinutes * 60 + restSeconds, 0, 3600);
         var pat = phonePattern();

@@ -58,7 +58,9 @@ module HistoryMenu {
             if (stored instanceof Array) {
                 return stored as Array<Storage.ValueType>;
             }
-        } catch (e) {}
+        } catch (e) {
+            // Unreadable history is shown as empty.
+        }
         return [] as Array<Storage.ValueType>;
     }
 

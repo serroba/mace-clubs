@@ -80,7 +80,9 @@ module Combo {
                 }
                 return value > MAX_SEGMENT_BEATS ? MAX_SEGMENT_BEATS : value;
             }
-        } catch (e) {}
+        } catch (e) {
+            // An unreadable property keeps the default.
+        }
         return fallback;
     }
 }

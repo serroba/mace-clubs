@@ -148,7 +148,9 @@ module SettingsMenu {
             if (v instanceof Boolean) {
                 return v;
             }
-        } catch (e) {}
+        } catch (e) {
+            // An unreadable property keeps the default.
+        }
         return dflt;
     }
 
@@ -302,7 +304,9 @@ module SettingsMenu {
             if (v instanceof Number) {
                 return v;
             }
-        } catch (e) {}
+        } catch (e) {
+            // An unreadable property keeps the default.
+        }
         return dflt;
     }
 }

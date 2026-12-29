@@ -41,6 +41,7 @@ module SwingCounter {
         private var _gyroCurrentAverage as Float?;
         private var _sinceGyroPeak as Number;
 
+        // rafiki: ignore[too-many-arguments] one per tuning parameter, a wrapper object would cost watch memory
         function initialize(
             highMg as Number,
             lowMg as Number,

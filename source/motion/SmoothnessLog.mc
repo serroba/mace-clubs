@@ -50,6 +50,7 @@ module SmoothnessLog {
     const DETAIL_PEAK = 6;
     const DETAIL_ACTIVE = 7;
 
+    // rafiki: ignore[too-many-arguments] one per stored field, a wrapper object would cost watch memory
     function record(
         epoch as Number,
         eqType as Number,

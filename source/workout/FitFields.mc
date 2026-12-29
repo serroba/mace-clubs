@@ -340,7 +340,9 @@ class FitFields {
                 FitContributor.DATA_TYPE_UINT16,
                 {:mesgType => FitContributor.MESG_TYPE_RECORD, :units => "mg"}
             );
-        } catch (e) {}
+        } catch (e) {
+            // Losing a debug field must never cost the workout.
+        }
         // bit0 = workOpen, bit1 = swingCounting. A recording where a whole
         // work lap counts zero swings despite a clean accelerometer trace
         // could be a gating bug (these bits false when they should be true)
@@ -353,7 +355,9 @@ class FitFields {
                 FitContributor.DATA_TYPE_UINT8,
                 {:mesgType => FitContributor.MESG_TYPE_RECORD, :units => "bits"}
             );
-        } catch (e) {}
+        } catch (e) {
+            // Losing a debug field must never cost the workout.
+        }
         // Every per-second field above is an aggregate (min/max/rms) - none
         // of them can show the actual waveform shape within that second.
         // These two carry the raw 25Hz magnitude samples themselves, split
@@ -373,7 +377,9 @@ class FitFields {
                 FitContributor.DATA_TYPE_UINT16,
                 {:mesgType => FitContributor.MESG_TYPE_RECORD, :count => RAW_MAG_SPLIT_B, :units => "mg"}
             );
-        } catch (e) {}
+        } catch (e) {
+            // Losing a debug field must never cost the workout.
+        }
         // Raw per-axis gyroscope (x/y/z, for offline XY/YZ/XZ rotation-plane
         // plotting - a combined magnitude, like accel_mag_a/b, would throw
         // away exactly which plane a swing rotates in). This device caps
@@ -417,7 +423,9 @@ class FitFields {
                     :units    => "deg/s"
                 }
             );
-        } catch (e) {}
+        } catch (e) {
+            // Losing a debug field must never cost the workout.
+        }
     }
 
     (:motionExport)
@@ -463,7 +471,9 @@ class FitFields {
                 FitContributor.DATA_TYPE_FLOAT,
                 {:mesgType => FitContributor.MESG_TYPE_RECORD, :units => "deg/s"}
             );
-        } catch (e) {}
+        } catch (e) {
+            // Losing a chart field must never cost the workout.
+        }
         // Garmin Connect does not overlay this app's lap boundaries on a
         // Strength Training activity's charts, even though real laps are
         // recorded. This per-second band is the workaround: charted
@@ -477,7 +487,9 @@ class FitFields {
                 FitContributor.DATA_TYPE_UINT8,
                 {:mesgType => FitContributor.MESG_TYPE_RECORD, :units => "0=rest 1=work"}
             );
-        } catch (e) {}
+        } catch (e) {
+            // Losing a chart field must never cost the workout.
+        }
     }
 
     // True once the lap fields exist, i.e. a recording session was created.

@@ -101,7 +101,9 @@ class MaceClubsView extends WatchUi.View {
             if (c instanceof Number) {
                 _circleRounds = c == 0;
             }
-        } catch (e) {}
+        } catch (e) {
+            // An unreadable property keeps the current choice.
+        }
         _trainingMode = TrainingMode.normalize(SettingsMenu.numProp("trainingMode", TrainingMode.INTERVAL));
         _repTarget = SettingsMenu.numProp("repTarget", TrainingMode.DEFAULT_TARGET);
     }
@@ -218,7 +220,9 @@ class MaceClubsView extends WatchUi.View {
         // Remember the choice as the default for the next session.
         try {
             Application.Properties.setValue("movementType", workout.getMovementType());
-        } catch (e) {}
+        } catch (e) {
+            // Not remembering the default must not stop the choice.
+        }
     }
 
     // The combo drives its own metronome sequence (one cycle per hand,
@@ -239,7 +243,9 @@ class MaceClubsView extends WatchUi.View {
         workout.selectWorkingSide(side);
         try {
             Application.Properties.setValue("workingSide", workout.getWorkingSide());
-        } catch (e) {}
+        } catch (e) {
+            // Not remembering the default must not stop the choice.
+        }
     }
 
     // Timer callbacks must be public methods: resolving a private method via
@@ -498,19 +504,6 @@ class MaceClubsView extends WatchUi.View {
         var delta = workout.getSmoothnessDelta();
         var change = delta > 0 ? Lang.format("+$1$", [delta]) : delta.toString();
         return Lang.format("rhythm $1$ ($2$)", [score, change]);
-    }
-
-    private function lastSetSmoothnessText() as String {
-        var count = workout.getSetSmoothnessCount();
-        if (count == 0) {
-            return "";
-        }
-        var index = count - 1;
-        var score = workout.getSetSmoothnessScore(index);
-        if (score < 0) {
-            return Lang.format("set $1$: not enough swings", [count]);
-        }
-        return Lang.format("set $1$: $2$ ($3$s)", [count, score, workout.getSetSmoothnessWindows(index)]);
     }
 
     // Which phase you are in is the only thing on a running screen that
