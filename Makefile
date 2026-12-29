@@ -6,10 +6,7 @@ TOOL_RESOLVER := $(NODE_TS) tools/resolve-tool.ts
 JAVA ?= $(shell $(TOOL_RESOLVER) java)
 MONKEYC ?= $(shell $(TOOL_RESOLVER) monkeyc)
 MONKEYDO ?= $(shell $(TOOL_RESOLVER) monkeydo)
-# rafiki is the whole monkey-c-rs toolchain in one binary - fmt, lint and
-# coverage - since bombsimon/monkey-c-rs#8. The separate monkey-c-formatter
-# and monkey-c-linter binaries no longer exist upstream; those crates are
-# libraries now, and `cargo install` of them fails.
+# Formatter, linter and coverage in one binary: https://github.com/bombsimon/rafiki
 RAFIKI ?= $(shell $(TOOL_RESOLVER) rafiki)
 CONNECTIQ ?= $(shell $(TOOL_RESOLVER) connectiq)
 JAVA_PATH := $(if $(findstring /,$(JAVA)),$(dir $(JAVA)):,)
@@ -29,7 +26,7 @@ doctor:
 	@command -v node >/dev/null || { echo "node is not on PATH (the local tooling needs Node.js 22+)"; exit 1; }
 	@"$(JAVA)" -version >/dev/null 2>&1 || { echo "a working Java runtime was not found (or set JAVA=/path/to/java)"; exit 1; }
 	@command -v "$(MONKEYC)" >/dev/null || { echo "monkeyc is not on PATH (or set MONKEYC=/path/to/monkeyc)"; exit 1; }
-	@command -v "$(RAFIKI)" >/dev/null || { echo "rafiki was not found (cargo install --git https://github.com/bombsimon/monkey-c-rs rafiki, or set RAFIKI=/path/to/rafiki)"; exit 1; }
+	@command -v "$(RAFIKI)" >/dev/null || { echo "rafiki was not found (brew install bombsimon/tap/rafiki, see README.md for other ways, or set RAFIKI=/path/to/rafiki)"; exit 1; }
 	@command -v xmllint >/dev/null || { echo "xmllint is not on PATH"; exit 1; }
 
 # Typecheck, lint, and test every TypeScript tool. tools-check is the full
@@ -89,26 +86,15 @@ tuning-search: $(DEVELOPER_KEY) | $(BIN_DIR)
 	"$(MONKEYDO)" $(BIN_DIR)/mace-clubs-tuning.prg $(DEVICE) -t
 
 # Function coverage of the unit tests, via rafiki
-# (https://github.com/bombsimon/monkey-c-rs). The test subcommand runs the
+# (https://github.com/bombsimon/rafiki). The test subcommand runs the
 # whole pipeline: instrument into bin/coverage, compile, run in the
-# simulator (starting it if needed), and print the report. `source` is
-# passed explicitly so stale instrumented copies under build/ or tmp/ are
-# never swept into the build.
-# Rafiki moves its jungle under bin/coverage and rewrites the manifest,
-# but copies additional source and resource paths verbatim. Keep those
-# paths relative to the generated jungle, including on reduced watches.
-COVERAGE_INPUT := $(BIN_DIR)/coverage-input.jungle
-$(COVERAGE_INPUT): monkey.jungle Makefile | $(BIN_DIR)
-	sed -e 's|;guided/public/source|;../../guided/public/source|' \
-		-e 's|resourcePath = resources|resourcePath = ../../resources|' \
-		-e 's|;guided/public/resources|;../../guided/public/resources|' $< > $@
-
-coverage: $(DEVELOPER_KEY) $(COVERAGE_INPUT) | $(BIN_DIR)
-	"$(RAFIKI)" coverage test --jungle $(COVERAGE_INPUT) -d $(DEVICE) -y $(DEVELOPER_KEY) --start-simulator source
+# simulator (starting it if needed), and print the report.
+coverage: $(DEVELOPER_KEY) | $(BIN_DIR)
+	"$(RAFIKI)" coverage test -d $(DEVICE) -y $(DEVELOPER_KEY) --start-simulator
 
 # What the e2e suite covers, which the unit figure above cannot see.
 #
-# `make coverage` reports 70%, and the 30% it does not reach is mostly the
+# `make coverage` reports about 77%, and what it does not reach is mostly
 # code a unit test cannot call: onUpdate and the draw helpers under it, the
 # delegates' onSelect/onBack/onTap, the menu builders. That code is not
 # untested - it is what the e2e suite exists to exercise, on thirteen devices.
@@ -126,8 +112,8 @@ coverage: $(DEVELOPER_KEY) $(COVERAGE_INPUT) | $(BIN_DIR)
 # The suite drives one device (DEVICE), not thirteen: the annotations differ
 # per device but the function bodies do not, so a second device would re-cover
 # the same ids more slowly. Takes as long as the e2e suite does.
-coverage-e2e: $(DEVELOPER_KEY) $(COVERAGE_INPUT) | $(BIN_DIR)
-	"$(RAFIKI)" coverage instrument --jungle $(COVERAGE_INPUT) source
+coverage-e2e: $(DEVELOPER_KEY) | $(BIN_DIR)
+	"$(RAFIKI)" coverage instrument
 	"$(MONKEYC)" -f $(BIN_DIR)/coverage/coverage.jungle -d $(DEVICE) \
 		-o $(BIN_DIR)/mace-clubs-cov.prg -y $(DEVELOPER_KEY)
 	$(RM) $(BIN_DIR)/coverage-e2e.log
@@ -142,8 +128,8 @@ coverage-e2e: $(DEVELOPER_KEY) $(COVERAGE_INPUT) | $(BIN_DIR)
 # One instrument step feeds both, because the function ids have to mean the
 # same thing in both logs - re-instrumenting between them would renumber
 # everything and the union would be nonsense.
-coverage-all: $(DEVELOPER_KEY) $(COVERAGE_INPUT) | $(BIN_DIR)
-	"$(RAFIKI)" coverage instrument --jungle $(COVERAGE_INPUT) source
+coverage-all: $(DEVELOPER_KEY) | $(BIN_DIR)
+	"$(RAFIKI)" coverage instrument
 	"$(MONKEYC)" -f $(BIN_DIR)/coverage/coverage.jungle -d $(DEVICE) \
 		-o $(BIN_DIR)/mace-clubs-cov-test.prg -y $(DEVELOPER_KEY) --unit-test
 	@# monkeydo does not start a simulator and says "Unable to connect" when
@@ -233,8 +219,11 @@ memory-headroom: $(DEVELOPER_KEY)
 memory-headroom-record: $(DEVELOPER_KEY)
 	@$(NODE_TS) tools/memory-headroom.ts $(if $(DEVICES),$(DEVICES),--at-risk) --record
 
+# Rules are listed indented under their group. The pedantic group is off by
+# default, so it is not part of what CI enforces.
 quality:
-	@$(NODE_TS) tools/quality-report.ts --lint-rules "$$('$(RAFIKI)' lint --list-rules | wc -l | tr -d ' ')"
+	@$(NODE_TS) tools/quality-report.ts --lint-rules "$$('$(RAFIKI)' lint --list-rules \
+		| awk '/^[^ ]/ { enforced = !/off by default/ } /^ / && enforced { count++ } END { print count + 0 }')"
 
 # Brand assets rendered from tools/brand-mark.ts: the SVG master, the store
 # icon, and the site's favicons. Does not touch the app's launcher icon -

@@ -59,10 +59,17 @@ test("linux sdk manager config is used", () => {
     });
 });
 
-test("cargo bin is used for rust tools", () => {
+test("cargo bin is used for rafiki", () => {
     withHome((home) => {
         const expected = executable(join(home, ".cargo/bin/rafiki"));
         assert.equal(resolve("rafiki", home, ""), expected);
+    });
+});
+
+test("homebrew bin is used for rafiki", () => {
+    withHome((home) => {
+        const expected = executable(join(home, "homebrew/bin/rafiki"));
+        assert.equal(resolve("rafiki", home, "", [dirname(expected)]), expected);
     });
 });
 

@@ -4,38 +4,30 @@ permissions:
   contents: read
 
 env:
-  # bombsimon/monkey-c-rs revision, shared by the lint and coverage jobs so
-  # they cannot drift apart; bump deliberately (no releases yet). 93d004f adds
-  # the bool-comparison and local naming-convention rules, and is the first
-  # revision where the toolchain is the single rafiki binary.
-  MONKEY_C_RS_REV: 93d004f1f26af98c96dc36be10ab841f035f0dbb
+  # bombsimon/rafiki release, shared by the lint and coverage jobs so they
+  # cannot drift apart. Bump deliberately: formatting and the default lint
+  # rules can change between versions.
+  RAFIKI_VERSION: "0.4.4"
   # The floor the Monkey C function-coverage badge quotes, enforced below.
   # rafiki has no --fail-under of its own, so the gate lives here; the badge
   # would otherwise promise something nothing checks.
   #
-  # 74, against a measured 75: `make coverage` reports 349/466 functions
-  # executed. One point of slack, which is about four functions - enough that
-  # a feature can land with its tests in the same pull request rather than
-  # turning main red between two commits, and not enough to lose the gain
-  # quietly. It sat at 70 with a comment claiming 75, five points of slack
-  # nothing would have noticed being spent.
+  # 74, against a measured 77: 403/524 functions executed. The slack lets a
+  # feature land with its tests in the same pull request rather than turning
+  # main red between two commits. Raise the floor as the figure grows, or the
+  # gain can be lost without anything noticing.
   #
-  # 100% is not the target and cannot be reached: 19 of those 466 bodies are
-  # compiled out of this build. Every annotation pair (:history/:noHistory
-  # and five more) has both halves instrumented and only one compiled, so the
-  # unused twin can never report a hit. Against what the build actually
-  # contains the figure is 349/447.
+  # 100% is not the target and cannot be reached: 26 of those 524 bodies are
+  # compiled out of this build, most of them the unused half of an annotation
+  # pair like :history/:noHistory. Against what the build actually contains
+  # the figure is 403/498, 81%.
   #
-  # What is left is the UI: MaceClubsView's draw paths and lifecycle, the
+  # What is left is mostly UI: MaceClubsView's draw paths and lifecycle, the
   # delegates' onSelect/onBack/onTap, each view's onUpdate, FitFields'
   # writers that need a live recording session. A unit test cannot press a
-  # button or supply a Dc, which is what the e2e suite is for, and that half
-  # is measured rather than assumed: `make coverage-all` reports 349 from the
-  # unit tests, 298 from the e2e suite, 414 together - 89%, or 92% of the 447
-  # this build contains. 65 of the e2e suite's functions are reached by
-  # nothing else. The 33 neither reaches are branches now rather than
-  # screens: every screen a user can reach is drawn at least once in CI.
-  # docs/e2e-testing.md has the breakdown.
+  # button or supply a Dc, which is what the e2e suite is for, and
+  # `make coverage-all` measures both together. docs/e2e-testing.md has the
+  # breakdown.
   MONKEY_C_COVERAGE_FLOOR: "74"
 
 # Supersede an in-flight run when the same ref is pushed again. Without this
@@ -170,21 +162,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Cache monkey-c tools
-        id: cache-tools
-        uses: actions/cache@v4
-        with:
-          path: ~/.mc-tools
-          key: monkey-c-rs-${{ env.MONKEY_C_RS_REV }}
-      - name: Install the monkey-c toolchain
-        if: steps.cache-tools.outputs.cache-hit != 'true'
+      # The installer adds rafiki to PATH for the steps after it.
+      - name: Install rafiki
         run: |
-          cargo install --git https://github.com/bombsimon/monkey-c-rs \
-            --rev "$MONKEY_C_RS_REV" --locked --root ~/.mc-tools rafiki
+          curl --proto '=https' --tlsv1.2 -LsSf \
+            "https://github.com/bombsimon/rafiki/releases/download/${RAFIKI_VERSION}/rafiki-installer.sh" | sh
       - name: Check formatting
-        run: ~/.mc-tools/bin/rafiki fmt --check source
+        run: rafiki fmt --check source
       - name: Lint
-        run: ~/.mc-tools/bin/rafiki lint source
+        run: rafiki lint source
 
   garmin-resources:
     name: Validate Garmin resource contract
@@ -399,65 +385,38 @@ jobs:
       image: ghcr.io/matco/connectiq-tester:v2.10.0
     defaults:
       run:
-        # The container's /bin/sh is dash; pipefail and tester.sh need bash.
+        # The container's /bin/sh is dash; pipefail needs bash.
         shell: bash
     steps:
       - uses: actions/checkout@v6
 
-      # Coverage merged upstream (bombsimon/monkey-c-rs#1) and lives in the
-      # unified rafiki binary since #8, so this installs the same upstream
-      # revision the lint job pins rather than a fork.
+      # The image has neither curl nor the xz that unpacks the release. The
+      # installer adds rafiki to PATH for the steps after it.
       - name: Install rafiki
         run: |
-          apt-get update -qq && apt-get install -y -qq --no-install-recommends curl gcc libc6-dev
-          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
-          "$HOME/.cargo/bin/cargo" install --quiet --git https://github.com/bombsimon/monkey-c-rs \
-            --rev "$MONKEY_C_RS_REV" --locked rafiki
+          apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-certificates curl xz-utils
+          curl --proto '=https' --tlsv1.2 -LsSf \
+            "https://github.com/bombsimon/rafiki/releases/download/${RAFIKI_VERSION}/rafiki-installer.sh" | sh
 
-      # `source` is passed explicitly so stale instrumented copies under
-      # build/ or tmp/ are never swept into the build. Test code is excluded
-      # through its (:test) annotations.
-      - name: Instrument sources
-        run: |
-          "$HOME/.cargo/bin/rafiki" coverage instrument source
-
-      # tester.sh (from the container image) compiles ./monkey.jungle with
-      # --unit-test at strict type checking and runs the suite in a headless
-      # simulator; pointing the jungle at the instrumented tree makes its
-      # captured output the coverage log. HOME=/root because the SDK's
-      # device files live in root's home inside this image.
+      # HOME=/root because the SDK's device files live in root's home inside
+      # this image.
       - name: Run the suite instrumented
+        env:
+          HOME: /root
         run: |
-          set -o pipefail
-          # The base exclusions are read out of the real jungle, not restated
-          # here. Restating them is what broke this job the first time a
-          # feature became an annotated pair: source carries both twins
-          # (:history and :noHistory, and four more like it), the jungle
-          # excludes one side per device, and a hardcoded list that predates
-          # them compiles both - which the compiler rejects as "Redefinition
-          # of 'addHistoryItem'". This is the fourth place those exclusions
-          # have to agree, and the only one that can derive them.
-          base=$(sed -n 's/^BASE_EXCLUDES = //p' monkey.jungle)
-          # shellcheck disable=SC2016  # $(BASE_EXCLUDES) is jungle syntax to
-          # match literally, not a shell expansion to perform.
-          rest=$(sed -n 's/^base\.excludeAnnotations = \$(BASE_EXCLUDES);//p' monkey.jungle)
-          printf 'project.manifest = manifest.xml\nbase.sourcePath = bin/coverage;guided/public/source\nbase.resourcePath = resources;guided/public/resources\nbase.excludeAnnotations = %s;%s\n' "$base" "$rest" > monkey.jungle
-          # tester.sh gives the simulator a flat `sleep 5` and no retry, so a
-          # simulator that segfaults on launch fails this job on code that is
-          # fine - which is what happened on main, with
-          #   tester.sh: line 58: Segmentation fault (core dumped) simulator
-          #   Unable to connect to simulator.
-          # and passed on a rerun with nothing changed. Our own driver retries
-          # the same connect for the same reason (Simulator.loadApp).
-          #
-          # Only that failure is retried. tester.sh also exits 1 when the
-          # tests genuinely fail, and retrying those would turn a real
-          # regression into an intermittent one.
+          openssl genrsa -out /tmp/key.pem 4096 2>/dev/null
+          openssl pkcs8 -topk8 -inform PEM -outform DER -in /tmp/key.pem -out /tmp/key.der -nocrypt
+          # The simulator sometimes segfaults on launch and passes on a rerun
+          # with nothing changed. Only that is retried: a build that fails
+          # leaves no cov.prg and a suite that ran leaves a run.log, and
+          # retrying those would turn a real regression into an intermittent
+          # one.
           for attempt in 1 2 3; do
-            if HOME=/root tester.sh instinct3solar45mm 2>&1 | tee coverage-run.log; then
+            if xvfb-run -a rafiki coverage test -d instinct3solar45mm -y /tmp/key.der \
+                --start-simulator --simulator-boot-time 10 -- -l 3; then
               break
             fi
-            if ! grep -q "Unable to connect to simulator" coverage-run.log; then
+            if [ ! -f bin/coverage/cov.prg ] || [ -f bin/coverage/run.log ]; then
               echo "::error::the instrumented suite failed on its own terms, not on the simulator"
               exit 1
             fi
@@ -467,8 +426,6 @@ jobs:
             fi
             echo "::warning::simulator did not come up (attempt $attempt/3) - retrying"
             pkill -9 -f 'bin/simulator' || true
-            pkill -9 Xvfb || true
-            sleep 5
           done
 
       # Printed, not uploaded. This used to also write Cobertura XML for
@@ -480,7 +437,7 @@ jobs:
       - name: Report coverage
         run: |
           set -o pipefail
-          "$HOME/.cargo/bin/rafiki" coverage report coverage-run.log | tee coverage-mc.log
+          rafiki coverage report bin/coverage/run.log | tee coverage-mc.log
           # "TOTAL 325/432 functions executed (75%)"
           pct=$(grep -oE 'TOTAL [0-9]+/[0-9]+ functions executed \([0-9]+%\)' coverage-mc.log \
                 | grep -oE '[0-9]+%' | tr -d '%')

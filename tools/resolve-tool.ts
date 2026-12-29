@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Resolve local Connect IQ and Rust tools without depending on shell startup.
+// Resolve local Connect IQ tools and rafiki without depending on shell startup.
 
 import { spawnSync } from "node:child_process";
 import { accessSync, constants, readFileSync, statSync } from "node:fs";
@@ -8,9 +8,7 @@ import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const CONNECT_IQ_TOOLS = new Set(["connectiq", "monkeyc", "monkeydo", "monkeygraph"]);
-// One binary since bombsimon/monkey-c-rs#8; monkey-c-formatter and
-// monkey-c-linter were folded into rafiki and no longer build as binaries.
-const RUST_TOOLS = new Set(["rafiki"]);
+const HOMEBREW_BIN_DIRECTORIES = ["/opt/homebrew/bin", "/usr/local/bin", "/home/linuxbrew/.linuxbrew/bin"];
 
 function isExecutableFile(candidate: string): boolean {
     try {
@@ -46,7 +44,12 @@ function workingJava(candidate: string): boolean {
     }
 }
 
-export function resolve(tool: string, home: string, path: string): string {
+export function resolve(
+    tool: string,
+    home: string,
+    path: string,
+    homebrewBinDirectories: readonly string[] = HOMEBREW_BIN_DIRECTORIES,
+): string {
     const onPath = which(tool, path);
     if (onPath !== null && (tool !== "java" || workingJava(onPath))) {
         return onPath;
@@ -85,10 +88,13 @@ export function resolve(tool: string, home: string, path: string): string {
         }
     }
 
-    if (RUST_TOOLS.has(tool)) {
-        const candidate = join(home, ".cargo/bin", tool);
-        if (isExecutableFile(candidate)) {
-            return candidate;
+    if (tool === "rafiki") {
+        // The install script and Cargo share the first, Homebrew has its own.
+        for (const directory of [join(home, ".cargo/bin"), ...homebrewBinDirectories]) {
+            const candidate = join(directory, tool);
+            if (isExecutableFile(candidate)) {
+                return candidate;
+            }
         }
     }
 

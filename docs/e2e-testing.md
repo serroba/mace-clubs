@@ -452,7 +452,7 @@ them green on a rerun with nothing changed:
 
 Both entry points now retry, and both retry *only* this. `run-e2e.ts` runs a
 file again once when the simulator window has gone; the coverage job runs
-`tester.sh` again when the log says the simulator was unreachable. A file or
+`rafiki coverage test` again when the build worked but the suite never ran. A file or
 a suite that fails on its own terms fails immediately, because retrying a
 real regression turns it into an intermittent one, which is worse than the
 flake.
@@ -526,16 +526,16 @@ needs the screen unlocked when the push starts.
 
 ## What this suite covers that the unit tests cannot
 
-`make coverage` reports Monkey C function coverage from the unit suite: 349
-of 466 function bodies, 75%. That number is not the whole picture in two
+`make coverage` reports Monkey C function coverage from the unit suite: 403
+of 524 function bodies, 77%. That number is not the whole picture in two
 directions, and both are worth knowing before reading it as a grade.
 
-**19 of the 466 can never be hit.** rafiki instruments the source, and the
-source carries both halves of every annotation pair - `:history` and
-`:noHistory`, and five more like them. The build compiles one half per
-device, so the other is instrumented, counted in the denominator, and
-impossible to reach. Against what the build actually contains the figure is
-349/447.
+**26 of the 524 can never be hit.** rafiki instruments the source, and the
+source carries both halves of every annotation pair, like `:history` and
+`:noHistory`. The build compiles one half per device, so the other is
+instrumented, counted in the denominator, and impossible to reach. The same
+goes for the few functions only the memory probe build uses. Against what the
+build actually contains the figure is 403/498, 81%.
 
 **Most of the rest is this suite's job.** What the unit tests leave uncovered
 is almost entirely code a unit test cannot call:
@@ -555,7 +555,10 @@ coverage log, and `MACE_E2E_PRG` points the suite's own test files at an
 instrumented build. `make coverage-all` runs both halves and prints the
 union.
 
-Measured on instinct3solar45mm:
+Both halves were last measured together on instinct3solar45mm in September
+2026, when the source had 466 functions and 447 of them were compiled. The
+figures from here on are from that run, so they don't line up with the newer
+unit figure above:
 
 | | functions | of 466 | of the 447 compiled |
 | --- | --- | --- | --- |
@@ -576,7 +579,7 @@ file and append rather than redo the suite.
 
 ### What neither suite covers
 
-33 functions, and no screens. That table had three rows when it was first
+33 functions in that run, and no screens. That table had three rows when it was first
 written - the weight editor, the history detail view and the custom-workout
 editor - and a test file took each of them. Every screen a user can reach is
 now drawn at least once in CI.
