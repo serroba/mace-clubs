@@ -12,7 +12,7 @@ CONNECTIQ ?= $(shell $(TOOL_RESOLVER) connectiq)
 JAVA_PATH := $(if $(findstring /,$(JAVA)),$(dir $(JAVA)):,)
 export PATH := $(JAVA_PATH)$(PATH)
 
-.PHONY: quality check pre-commit install-hooks doctor tools-check tool-resolver-test manifest-check xml fit-schema format format-check lint build test-build simulator-test tuning-search coverage coverage-e2e coverage-all e2e-image e2e-image-if-missing e2e-docker e2e-file clean brand-assets release-docs release-shots release-assets release-check
+.PHONY: quality check pre-commit install-hooks doctor tools-check tool-resolver-test manifest-check xml fit-schema format format-check lint build test-build simulator-test tuning-search coverage coverage-instrument coverage-e2e coverage-all e2e-image e2e-image-if-missing e2e-docker e2e-file clean brand-assets release-docs release-shots release-assets release-check
 
 check: doctor library-check tools-check xml fit-schema format-check lint build test-build
 
@@ -90,7 +90,12 @@ tuning-search: $(DEVELOPER_KEY) | $(BIN_DIR)
 # whole pipeline: instrument into bin/coverage, compile, run in the
 # simulator (starting it if needed), and print the report.
 coverage: $(DEVELOPER_KEY) | $(BIN_DIR)
-	"$(RAFIKI)" coverage test -d $(DEVICE) -y $(DEVELOPER_KEY) --start-simulator
+	bash tools/rafiki-coverage.sh "$(DEVICE)" "$(RAFIKI)" test -y $(DEVELOPER_KEY) --start-simulator
+
+# Keep the same source scope for every coverage entry point, including the
+# device-specific sourcePath overrides in monkey.jungle.
+coverage-instrument: | $(BIN_DIR)
+	bash tools/rafiki-coverage.sh "$(DEVICE)" "$(RAFIKI)" instrument
 
 # What the e2e suite covers, which the unit figure above cannot see.
 #
@@ -109,11 +114,10 @@ coverage: $(DEVELOPER_KEY) | $(BIN_DIR)
 # rather than as a test binary. MACE_E2E_PRG points the suite's own test files
 # at it; MACE_E2E_COVERAGE_LOG keeps monkeydo's output instead of draining it.
 #
-# The suite drives one device (DEVICE), not thirteen: the annotations differ
-# per device but the function bodies do not, so a second device would re-cover
-# the same ids more slowly. Takes as long as the e2e suite does.
-coverage-e2e: $(DEVELOPER_KEY) | $(BIN_DIR)
-	"$(RAFIKI)" coverage instrument
+# The suite drives one device (DEVICE), not thirteen: the full and reduced
+# builds can have different source scopes and annotation exclusions. Only
+# combine logs that share one manifest. Takes as long as the e2e suite does.
+coverage-e2e: $(DEVELOPER_KEY) coverage-instrument | $(BIN_DIR)
 	"$(MONKEYC)" -f $(BIN_DIR)/coverage/coverage.jungle -d $(DEVICE) \
 		-o $(BIN_DIR)/mace-clubs-cov.prg -y $(DEVELOPER_KEY)
 	$(RM) $(BIN_DIR)/coverage-e2e.log
@@ -128,8 +132,7 @@ coverage-e2e: $(DEVELOPER_KEY) | $(BIN_DIR)
 # One instrument step feeds both, because the function ids have to mean the
 # same thing in both logs - re-instrumenting between them would renumber
 # everything and the union would be nonsense.
-coverage-all: $(DEVELOPER_KEY) | $(BIN_DIR)
-	"$(RAFIKI)" coverage instrument
+coverage-all: $(DEVELOPER_KEY) coverage-instrument | $(BIN_DIR)
 	"$(MONKEYC)" -f $(BIN_DIR)/coverage/coverage.jungle -d $(DEVICE) \
 		-o $(BIN_DIR)/mace-clubs-cov-test.prg -y $(DEVELOPER_KEY) --unit-test
 	@# monkeydo does not start a simulator and says "Unable to connect" when

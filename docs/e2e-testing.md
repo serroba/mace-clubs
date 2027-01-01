@@ -527,8 +527,12 @@ needs the screen unlocked when the push starts.
 ## What this suite covers that the unit tests cannot
 
 `make coverage` reports Monkey C function coverage from the unit suite: 403
-of 524 function bodies, 77%. That number is not the whole picture in two
-directions, and both are worth knowing before reading it as a grade.
+of 524 function bodies, 77%, on the standard Instinct 3 Solar target.
+All three coverage targets (and CI) instrument only the selected device's
+source paths from `monkey.jungle`: `source;guided/public/source` normally,
+`source` alone for the reduced build. Stray ignored files in `tmp/`,
+`build/` or private development trees are not counted. That number is not
+the whole picture in two directions, and both are worth knowing before reading it as a grade.
 
 **26 of the 524 can never be hit.** rafiki instruments the source, and the
 source carries both halves of every annotation pair, like `:history` and
@@ -572,10 +576,10 @@ driving a workout runs the same session logic the unit tests call directly;
 the difference is the draw paths and the input handlers.
 
 One instrument step feeds both, because the ids have to mean the same thing
-in both logs. They are stable across runs - instrumenting twice produces an
-identical manifest - so a log kept from an earlier run can still be unioned
-with a later one, which is what makes it possible to re-run a single flaky
-file and append rather than redo the suite.
+in both logs. They are stable across runs with unchanged instrumented
+sources and device source scope - instrumenting twice produces an identical
+manifest. Compare manifests before unioning a saved log with a later run;
+a source or scope change can renumber the function IDs.
 
 ### What neither suite covers
 
