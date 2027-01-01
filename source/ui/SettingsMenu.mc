@@ -44,7 +44,9 @@ module SettingsMenu {
         menu.addItem(new WatchUi.MenuItem(workingSideLabel(), null, "workingSide", null));
         addCueItem(menu);
         addCustomWorkoutItem(menu);
-        menu.addItem(new WatchUi.MenuItem(equipmentWeightLabel(Equipment.TYPE_MACE), null, "maceWeight", null));
+        menu.addItem(
+            new WatchUi.MenuItem(equipmentWeightLabel(Equipment.TYPE_MACE), null, "maceWeight", null)
+        );
         addOtherWeightAndSoundItems(menu);
         menu.addItem(
             new WatchUi.ToggleMenuItem(
@@ -146,7 +148,9 @@ module SettingsMenu {
             if (v instanceof Boolean) {
                 return v;
             }
-        } catch (e) {}
+        } catch (e) {
+            // An unreadable property keeps the default.
+        }
         return dflt;
     }
 
@@ -300,7 +304,9 @@ module SettingsMenu {
             if (v instanceof Number) {
                 return v;
             }
-        } catch (e) {}
+        } catch (e) {
+            // An unreadable property keeps the default.
+        }
         return dflt;
     }
 }

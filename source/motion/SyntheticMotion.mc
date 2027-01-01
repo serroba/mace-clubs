@@ -13,7 +13,7 @@ module SyntheticMotion {
     const STYLE_SPIKE = 3;
 
     function styleAt(second as Number) as Number {
-        if (second < 5 || second >= 25 && second < 30) {
+        if (second < 5 || (second >= 25 && second < 30)) {
             return STYLE_STILL;
         }
         if (second < 25) {
@@ -23,7 +23,7 @@ module SyntheticMotion {
     }
 
     function isWork(second as Number) as Boolean {
-        return second >= 5 && second < 25 || second >= 30;
+        return (second >= 5 && second < 25) || second >= 30;
     }
 
     function samples(style as Number, second as Number) as Dictionary {
@@ -31,7 +31,7 @@ module SyntheticMotion {
         var y = new Array<Number>[SAMPLE_RATE];
         var z = new Array<Number>[SAMPLE_RATE];
         for (var i = 0; i < SAMPLE_RATE; i++) {
-            var angle = 2.0 * Math.PI * i / SAMPLE_RATE;
+            var angle = (2.0 * Math.PI * i) / SAMPLE_RATE;
             if (style == STYLE_STILL) {
                 x[i] = 0;
                 y[i] = 0;

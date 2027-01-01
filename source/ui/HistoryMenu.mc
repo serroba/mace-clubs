@@ -24,7 +24,10 @@ module HistoryMenu {
         if (ratio != null) {
             menu.addItem(
                 new WatchUi.MenuItem(
-                    Lang.format("Load: $1$x $2$", [(ratio as Float).format("%.1f"), TrainingLoad.label(ratio)]),
+                    Lang.format(
+                        "Load: $1$x $2$",
+                        [(ratio as Float).format("%.1f"), TrainingLoad.label(ratio)]
+                    ),
                     null,
                     "loadRatio",
                     null
@@ -55,7 +58,9 @@ module HistoryMenu {
             if (stored instanceof Array) {
                 return stored as Array<Storage.ValueType>;
             }
-        } catch (e) {}
+        } catch (e) {
+            // Unreadable history is shown as empty.
+        }
         return [] as Array<Storage.ValueType>;
     }
 

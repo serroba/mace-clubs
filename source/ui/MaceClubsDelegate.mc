@@ -134,7 +134,11 @@ class MaceClubsDelegate extends WatchUi.BehaviorDelegate {
             WatchUi.requestUpdate();
             return true;
         }
-        var action = Navigation.previousPageAction(_view.isStarting(), _view.workout.isStarted(), _view.paused);
+        var action = Navigation.previousPageAction(
+            _view.isStarting(),
+            _view.workout.isStarted(),
+            _view.paused
+        );
         if (action == Navigation.PREVIOUS_IGNORE) {
             return true;
         } else if (action == Navigation.PREVIOUS_HOME) {
@@ -193,7 +197,7 @@ class MaceClubsDelegate extends WatchUi.BehaviorDelegate {
             // too. Only the band the menu hint sits in reaches the menu, and
             // onMenu already knows which menu that is - rest options while
             // free-resting, the discard confirmation when paused.
-            if (event.getCoordinates()[1] >= height * HINT_BAND_TOP_PERCENT / 100) {
+            if (event.getCoordinates()[1] >= (height * HINT_BAND_TOP_PERCENT) / 100) {
                 return onMenu();
             }
             return handleSelect();
@@ -201,7 +205,7 @@ class MaceClubsDelegate extends WatchUi.BehaviorDelegate {
         if (!tapMenuActive()) {
             return false;
         }
-        if (event.getCoordinates()[1] >= height * MENU_TAP_TOP_PERCENT / 100) {
+        if (event.getCoordinates()[1] >= (height * MENU_TAP_TOP_PERCENT) / 100) {
             return onMenu();
         }
         return handleSelect();

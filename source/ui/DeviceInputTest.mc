@@ -34,7 +34,7 @@ function testInputHintsMatchTheHardware(logger as Test.Logger) as Boolean {
     );
     Test.assertEqualMessage(
         pageLabel.equals("UP/DOWN"),
-        (settings.inputButtons as Number) & System.BUTTON_INPUT_UP != 0,
+        ((settings.inputButtons as Number) & System.BUTTON_INPUT_UP) != 0,
         Lang.format("page hint \"$1$\" against inputButtons $2$", [pageLabel, settings.inputButtons])
     );
 

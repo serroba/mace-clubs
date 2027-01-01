@@ -7,7 +7,11 @@ class CustomWorkoutEditorDelegate extends WatchUi.BehaviorDelegate {
     private var _view as MaceClubsView;
     private var _menuItem as WatchUi.MenuItem;
 
-    function initialize(editor as CustomWorkoutEditorView, view as MaceClubsView, menuItem as WatchUi.MenuItem) {
+    function initialize(
+        editor as CustomWorkoutEditorView,
+        view as MaceClubsView,
+        menuItem as WatchUi.MenuItem
+    ) {
         BehaviorDelegate.initialize();
         _editor = editor;
         _view = view;

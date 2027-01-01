@@ -4,7 +4,7 @@ import Toybox.Test;
 // Keep test helpers off the global symbol table on older watches.
 (:guided)
 module Startup {
-    (:test, :guided)
+    (:test :guided)
     function testGuideNavigation(logger as Test.Logger) as Boolean {
         var view = new Startup.GuideView();
         var input = new Startup.GuideDelegate(view);
@@ -42,7 +42,7 @@ module Startup {
         return true;
     }
 
-    (:test, :guided)
+    (:test :guided)
     function testGuidePlanAndCancel(logger as Test.Logger) as Boolean {
         var view = new Startup.GuideView();
         var input = new Startup.GuideDelegate(view);
@@ -89,7 +89,7 @@ module Startup {
         return true;
     }
 
-    (:test, :guided)
+    (:test :guided)
     class GuideClock extends Startup.GuideView {
         var now as Number = 0;
         function initialize() {
@@ -101,7 +101,7 @@ module Startup {
         }
     }
 
-    (:test, :guided)
+    (:test :guided)
     function testGuideWorkRestAndResume(logger as Test.Logger) as Boolean {
         var view = new GuideClock();
         var input = new Startup.GuideDelegate(view);

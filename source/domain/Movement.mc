@@ -148,7 +148,9 @@ module Movement {
             if (value instanceof Number && value >= 0 && value < count) {
                 return value;
             }
-        } catch (e) {}
+        } catch (e) {
+            // An unreadable property keeps the default.
+        }
         return fallback;
     }
 }

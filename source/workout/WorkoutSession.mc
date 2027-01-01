@@ -227,9 +227,11 @@ class WorkoutSession {
 
     function start() as Void {
         if (_session == null) {
-            var session = ActivityRecording.createSession(
-                {:name => getEquipmentLabel(), :sport => trainingSport(), :subSport => strengthSubSport()}
-            );
+            var session = ActivityRecording.createSession({
+                :name     => getEquipmentLabel(),
+                :sport    => trainingSport(),
+                :subSport => strengthSubSport()
+            });
             // The initial selection may differ from the saved default.
             _swingCounter = newSwingCounter();
             _fit.createCoreFields(session);
@@ -271,13 +273,21 @@ class WorkoutSession {
     private function recordMotionExport(f as Dictionary) as Void {}
 
     (:motionExport)
-    private function recordGyroPeak(gyroX as Array<Float>, gyroY as Array<Float>, gyroZ as Array<Float>) as Void {
+    private function recordGyroPeak(
+        gyroX as Array<Float>,
+        gyroY as Array<Float>,
+        gyroZ as Array<Float>
+    ) as Void {
         var g = Motion.gyroFeatures(gyroX, gyroY, gyroZ);
         _fit.writeGyroPeak(g[:peak] as Float);
     }
 
     (:noMotionExport)
-    private function recordGyroPeak(gyroX as Array<Float>, gyroY as Array<Float>, gyroZ as Array<Float>) as Void {}
+    private function recordGyroPeak(
+        gyroX as Array<Float>,
+        gyroY as Array<Float>,
+        gyroZ as Array<Float>
+    ) as Void {}
 
     // Swing calibration logging, in the four places the session touches it.
     //
@@ -304,7 +314,9 @@ class WorkoutSession {
             if (debug instanceof Boolean) {
                 return debug;
             }
-        } catch (e) {}
+        } catch (e) {
+            // An unreadable property leaves debug recording off.
+        }
         return false;
     }
 
@@ -334,7 +346,11 @@ class WorkoutSession {
     private function recordSwingDebugAccel(accel as Sensor.AccelerometerData, min as Number) as Void {}
 
     (:swingDebug)
-    private function recordSwingDebugGyro(gyroX as Array<Float>, gyroY as Array<Float>, gyroZ as Array<Float>) as Void {
+    private function recordSwingDebugGyro(
+        gyroX as Array<Float>,
+        gyroY as Array<Float>,
+        gyroZ as Array<Float>
+    ) as Void {
         // Stride must match FitFields.GYRO_AXIS_SAMPLE_COUNT, which sizes
         // the gyro_x/y/z fields this feeds.
         var gyroAxisStride = 2;
@@ -346,7 +362,11 @@ class WorkoutSession {
     }
 
     (:noSwingDebug)
-    private function recordSwingDebugGyro(gyroX as Array<Float>, gyroY as Array<Float>, gyroZ as Array<Float>) as Void {}
+    private function recordSwingDebugGyro(
+        gyroX as Array<Float>,
+        gyroY as Array<Float>,
+        gyroZ as Array<Float>
+    ) as Void {}
 
     // Phase-1 motion research (opt-in via the motionCapture setting):
     // stream the accelerometer at 25Hz and log per-second features to
@@ -371,7 +391,9 @@ class WorkoutSession {
             if (load instanceof Boolean) {
                 _loadExposureEnabled = load;
             }
-        } catch (e) {}
+        } catch (e) {
+            // Unreadable properties keep the current settings.
+        }
         debugEnabled = swingDebugRequested();
         if (debugEnabled) {
             exportEnabled = true;
@@ -395,7 +417,9 @@ class WorkoutSession {
                 if (sc instanceof Boolean) {
                     swingEnabled = sc;
                 }
-            } catch (e) {}
+            } catch (e) {
+                // An unreadable property leaves swing counting off.
+            }
         }
         if (!exportEnabled && !_smoothnessEnabled && !swingEnabled && !_loadExposureEnabled) {
             return;
@@ -455,7 +479,9 @@ class WorkoutSession {
                         _swingCounter = SwingCounter.defaultCounter();
                     }
                     return;
-                } catch (e2) {}
+                } catch (e2) {
+                    // Handled below, the same as when no gyroscope was requested.
+                }
             }
             // no high-rate accel on this device; features stay unwritten
             _loadExposureEnabled = false;
@@ -588,13 +614,11 @@ class WorkoutSession {
             }
         }
         if (Attention has :vibrate) {
-            Attention.vibrate(
-                [
-                    new Attention.VibeProfile(100, 80),
-                    new Attention.VibeProfile(0, 80),
-                    new Attention.VibeProfile(100, 80)
-                ]
-            );
+            Attention.vibrate([
+                new Attention.VibeProfile(100, 80),
+                new Attention.VibeProfile(0, 80),
+                new Attention.VibeProfile(100, 80)
+            ]);
         }
     }
 
@@ -793,7 +817,9 @@ class WorkoutSession {
                 stored.add(_smoothnessHistory[i]);
             }
             Storage.setValue(_smoothnessHistoryKey, stored);
-        } catch (e) {}
+        } catch (e) {
+            // Losing the trend must never cost the finished workout.
+        }
     }
 
     // Records one browsable history entry (date, implement, session and per-set
@@ -826,7 +852,9 @@ class WorkoutSession {
                 ? stored as Array<Storage.ValueType>
                 : [] as Array<Storage.ValueType>;
             Storage.setValue(SmoothnessLog.STORAGE_KEY, SmoothnessLog.append(log, rec));
-        } catch (e) {}
+        } catch (e) {
+            // Losing the history entry must never cost the finished workout.
+        }
     }
 
     // The 96 KB build has no history reader. Avoid allocating an unread

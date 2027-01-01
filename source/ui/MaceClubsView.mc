@@ -101,7 +101,9 @@ class MaceClubsView extends WatchUi.View {
             if (c instanceof Number) {
                 _circleRounds = c == 0;
             }
-        } catch (e) {}
+        } catch (e) {
+            // An unreadable property keeps the current choice.
+        }
         _trainingMode = TrainingMode.normalize(SettingsMenu.numProp("trainingMode", TrainingMode.INTERVAL));
         _repTarget = SettingsMenu.numProp("repTarget", TrainingMode.DEFAULT_TARGET);
     }
@@ -218,7 +220,9 @@ class MaceClubsView extends WatchUi.View {
         // Remember the choice as the default for the next session.
         try {
             Application.Properties.setValue("movementType", workout.getMovementType());
-        } catch (e) {}
+        } catch (e) {
+            // Not remembering the default must not stop the choice.
+        }
     }
 
     // The combo drives its own metronome sequence (one cycle per hand,
@@ -239,7 +243,9 @@ class MaceClubsView extends WatchUi.View {
         workout.selectWorkingSide(side);
         try {
             Application.Properties.setValue("workingSide", workout.getWorkingSide());
-        } catch (e) {}
+        } catch (e) {
+            // Not remembering the default must not stop the choice.
+        }
     }
 
     // Timer callbacks must be public methods: resolving a private method via
@@ -375,13 +381,18 @@ class MaceClubsView extends WatchUi.View {
         var oldSet = _lastSet;
         _lastPhase = phase;
         _lastSet = set;
-        if (oldPhase == null || phase == oldPhase && set == oldSet) {
+        if (oldPhase == null || (phase == oldPhase && set == oldSet)) {
             return;
         }
         onPlanTransition(oldPhase as Number, oldSet, phase, set);
     }
 
-    private function onPlanTransition(oldPhase as Number, oldSet as Number, phase as Number, set as Number) as Void {
+    private function onPlanTransition(
+        oldPhase as Number,
+        oldSet as Number,
+        phase as Number,
+        set as Number
+    ) as Void {
         var p = plan as Intervals.Plan;
         var actions = Intervals.actionsForTransition(oldPhase, oldSet, phase, set);
         var setsToAdd = actions[:setsToAdd] as Number;
@@ -460,13 +471,11 @@ class MaceClubsView extends WatchUi.View {
             Attention.playTone(Attention.TONE_INTERVAL_ALERT);
         }
         if (metronome.isVibeEnabled() && Attention has :vibrate) {
-            Attention.vibrate(
-                [
-                    new Attention.VibeProfile(100, 120),
-                    new Attention.VibeProfile(0, 80),
-                    new Attention.VibeProfile(100, 120)
-                ]
-            );
+            Attention.vibrate([
+                new Attention.VibeProfile(100, 120),
+                new Attention.VibeProfile(0, 80),
+                new Attention.VibeProfile(100, 120)
+            ]);
         }
     }
 
@@ -495,19 +504,6 @@ class MaceClubsView extends WatchUi.View {
         var delta = workout.getSmoothnessDelta();
         var change = delta > 0 ? Lang.format("+$1$", [delta]) : delta.toString();
         return Lang.format("rhythm $1$ ($2$)", [score, change]);
-    }
-
-    private function lastSetSmoothnessText() as String {
-        var count = workout.getSetSmoothnessCount();
-        if (count == 0) {
-            return "";
-        }
-        var index = count - 1;
-        var score = workout.getSetSmoothnessScore(index);
-        if (score < 0) {
-            return Lang.format("set $1$: not enough swings", [count]);
-        }
-        return Lang.format("set $1$: $2$ ($3$s)", [count, score, workout.getSetSmoothnessWindows(index)]);
     }
 
     // Which phase you are in is the only thing on a running screen that
@@ -546,24 +542,30 @@ class MaceClubsView extends WatchUi.View {
             // screen it ran into the subwindow: at h*20 the ring is still
             // there, and "GET READY" is wide enough to reach it.
             var readyX = _subwindow ? Layout.clearWidthBesideSubwindow(w) / 2 : cx;
-            dc.drawText(readyX, h * 20 / 100, Graphics.FONT_SMALL, "GET READY", Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(
+                readyX,
+                (h * 20) / 100,
+                Graphics.FONT_SMALL,
+                "GET READY",
+                Graphics.TEXT_JUSTIFY_CENTER
+            );
             dc.drawText(
                 cx,
-                h * 38 / 100,
+                (h * 38) / 100,
                 Graphics.FONT_NUMBER_HOT,
                 getStartCountdownRemaining().toString(),
                 Graphics.TEXT_JUSTIFY_CENTER
             );
             dc.drawText(
                 cx,
-                h * 74 / 100,
+                (h * 74) / 100,
                 Graphics.FONT_TINY,
                 workout.getEquipmentLabel(),
                 Graphics.TEXT_JUSTIFY_CENTER
             );
             dc.drawText(
                 cx,
-                h * 85 / 100,
+                (h * 85) / 100,
                 Graphics.FONT_TINY,
                 Movement.typeLabel(workout.getMovementType()),
                 Graphics.TEXT_JUSTIFY_CENTER
@@ -574,10 +576,10 @@ class MaceClubsView extends WatchUi.View {
         if (paused) {
             // The Instinct's circular subwindow occupies the upper-right of
             // the display. Shift the state heading into the clear left area.
-            var pausedHeadingX = _subwindow ? w * 32 / 100 : cx;
+            var pausedHeadingX = _subwindow ? (w * 32) / 100 : cx;
             dc.drawText(
                 pausedHeadingX,
-                h * 22 / 100,
+                (h * 22) / 100,
                 Graphics.FONT_MEDIUM,
                 done ? "DONE!" : "PAUSED",
                 Graphics.TEXT_JUSTIFY_CENTER
@@ -605,7 +607,7 @@ class MaceClubsView extends WatchUi.View {
             // Centred in the clear area beside the cut-out, the same way the
             // PAUSED heading above it already is.
             var headlineX = _subwindow ? Layout.clearWidthBesideSubwindow(w) / 2 : cx;
-            dc.drawText(headlineX, h * 35 / 100, Graphics.FONT_TINY, headline, Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(headlineX, (h * 35) / 100, Graphics.FONT_TINY, headline, Graphics.TEXT_JUSTIFY_CENTER);
             if (count > 0) {
                 var index = _summarySet;
                 if (index < 0 || index >= count) {
@@ -613,7 +615,7 @@ class MaceClubsView extends WatchUi.View {
                 }
                 dc.drawText(
                     cx,
-                    h * 45 / 100,
+                    (h * 45) / 100,
                     Graphics.FONT_TINY,
                     Lang.format(
                         "$1$ $2$/$3$ W$4$ R$5$",
@@ -629,7 +631,7 @@ class MaceClubsView extends WatchUi.View {
                 );
                 var detail = SummaryText.detail(workout, index);
                 if (!detail.equals("")) {
-                    dc.drawText(cx, h * 56 / 100, Graphics.FONT_TINY, detail, Graphics.TEXT_JUSTIFY_CENTER);
+                    dc.drawText(cx, (h * 56) / 100, Graphics.FONT_TINY, detail, Graphics.TEXT_JUSTIFY_CENTER);
                 }
             }
             // Every way off this screen is named, and leaving without saving
@@ -654,13 +656,19 @@ class MaceClubsView extends WatchUi.View {
             // tap on the words do what the words say on the seven watches
             // with no MENU key. Moving this line up would silently turn those
             // taps back into a save.
-            dc.drawText(cx, h * 69 / 100, Graphics.FONT_XTINY, "SELECT save", Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(cx, (h * 69) / 100, Graphics.FONT_XTINY, "SELECT save", Graphics.TEXT_JUSTIFY_CENTER);
             if (!done) {
-                dc.drawText(cx, h * 79 / 100, Graphics.FONT_XTINY, "BACK resume", Graphics.TEXT_JUSTIFY_CENTER);
+                dc.drawText(
+                    cx,
+                    (h * 79) / 100,
+                    Graphics.FONT_XTINY,
+                    "BACK resume",
+                    Graphics.TEXT_JUSTIFY_CENTER
+                );
             } else if (count > 1) {
                 dc.drawText(
                     cx,
-                    h * 79 / 100,
+                    (h * 79) / 100,
                     Graphics.FONT_XTINY,
                     Lang.format("$1$ sets", [DeviceInput.pageLabel()]),
                     Graphics.TEXT_JUSTIFY_CENTER
@@ -668,7 +676,7 @@ class MaceClubsView extends WatchUi.View {
             }
             dc.drawText(
                 cx,
-                h * 89 / 100,
+                (h * 89) / 100,
                 Graphics.FONT_XTINY,
                 Lang.format("$1$ discard", [DeviceInput.menuLabel()]),
                 Graphics.TEXT_JUSTIFY_CENTER
@@ -692,7 +700,7 @@ class MaceClubsView extends WatchUi.View {
                     // Shift clear of the subwindow cut-out in the top-right.
                     iconX -= Layout.scaled(w, 14);
                 }
-                var iconY = h * 38 / 100 - icon.getHeight() - Layout.scaled(w, 8);
+                var iconY = (h * 38) / 100 - icon.getHeight() - Layout.scaled(w, 8);
                 if (iconY < 2) {
                     iconY = 2;
                 }
@@ -705,9 +713,13 @@ class MaceClubsView extends WatchUi.View {
             // every screen the layout was tuned on; the narrow round ones
             // (the 208px fr55 lost the tail of "MENU opens settings") step
             // down instead of drawing past the edge of the display.
-            var smallFaces = [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
+            var smallFaces = [
+                Graphics.FONT_SMALL,
+                Graphics.FONT_TINY,
+                Graphics.FONT_XTINY
+            ] as Array<Graphics.FontDefinition>;
             var tinyFaces = [Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array<Graphics.FontDefinition>;
-            var headingY = h * 35 / 100;
+            var headingY = (h * 35) / 100;
             if (isRepMode() || !isFreeTraining) {
                 var heading = isRepMode() ? "REP MODE" : preset[:label] as String;
                 dc.drawText(
@@ -718,7 +730,7 @@ class MaceClubsView extends WatchUi.View {
                     Graphics.TEXT_JUSTIFY_CENTER
                 );
             }
-            var summaryY = h * (isFreeTraining ? 40 : 49) / 100;
+            var summaryY = (h * (isFreeTraining ? 40 : 49)) / 100;
             var summary = isRepMode()
                 ? Lang.format("target $1$ swings", [TrainingMode.targetLabel(_repTarget)])
                 : Lang.format("$1$ bpm | $2$", [metronome.getBpm(), patternLabel(preset)]);
@@ -729,7 +741,7 @@ class MaceClubsView extends WatchUi.View {
                 summary,
                 Graphics.TEXT_JUSTIFY_CENTER
             );
-            var startY = h * (isFreeTraining ? 55 : 62) / 100;
+            var startY = (h * (isFreeTraining ? 55 : 62)) / 100;
             dc.drawText(
                 cx,
                 startY,
@@ -744,7 +756,7 @@ class MaceClubsView extends WatchUi.View {
                 "SELECT to start",
                 Graphics.TEXT_JUSTIFY_CENTER
             );
-            var hintY = h * (isFreeTraining ? 70 : 75) / 100;
+            var hintY = (h * (isFreeTraining ? 70 : 75)) / 100;
             var hint = Lang.format("$1$ opens settings", [DeviceInput.menuLabel()]);
             dc.drawText(
                 cx,
@@ -759,7 +771,7 @@ class MaceClubsView extends WatchUi.View {
             // above on both the interval and free-training idle layouts.
             var lastSmooth = smoothnessText(false);
             if (!lastSmooth.equals("")) {
-                var smoothY = h * 88 / 100;
+                var smoothY = (h * 88) / 100;
                 dc.drawText(
                     cx,
                     smoothY,
@@ -791,9 +803,9 @@ class MaceClubsView extends WatchUi.View {
         // shows the live, per-set count once counting is running, so it reads
         // zero right after every rest -> resume instead of a stale session
         // total; heart rate takes the corner the rest of the time.
-        var circleValue = counting ? setSwings : (_circleRounds ? setSwings : hr);
-        var otherValue = counting ? hr : (_circleRounds ? hr : setSwings);
-        var otherLabel = counting ? "hr" : (_circleRounds ? "hr" : setSwingsLabel);
+        var circleValue = counting ? setSwings : _circleRounds ? setSwings : hr;
+        var otherValue = counting ? hr : _circleRounds ? hr : setSwings;
+        var otherLabel = counting ? "hr" : _circleRounds ? "hr" : setSwingsLabel;
         // BPM is a fixed setting for the whole activity, rarely worth a slot
         // once swing counting is running - the session total takes its place.
         var bpmSlotValue = counting ? totalSwings : metronome.getBpm().toString();
@@ -808,8 +820,8 @@ class MaceClubsView extends WatchUi.View {
                 // elapsed sits inside the semi-octagon's diagonal corner cut,
                 // so it is nudged inward; live HR gets the subwindow itself
                 dc.drawText(
-                    w * 14 / 100,
-                    h * 8 / 100,
+                    (w * 14) / 100,
+                    (h * 8) / 100,
                     Graphics.FONT_TINY,
                     formatSecs(timerMs / 1000),
                     Graphics.TEXT_JUSTIFY_LEFT
@@ -818,7 +830,7 @@ class MaceClubsView extends WatchUi.View {
             } else {
                 dc.drawText(
                     cx,
-                    h * 6 / 100,
+                    (h * 6) / 100,
                     Graphics.FONT_TINY,
                     formatSecs(timerMs / 1000),
                     Graphics.TEXT_JUSTIFY_CENTER
@@ -827,7 +839,7 @@ class MaceClubsView extends WatchUi.View {
             drawPhaseLine(
                 dc,
                 cx,
-                h * 30 / 100,
+                (h * 30) / 100,
                 Graphics.FONT_SMALL,
                 Lang.format(
                     "SET $1$/$2$  $3$",
@@ -842,13 +854,13 @@ class MaceClubsView extends WatchUi.View {
             var countdown = formatSecs(s[:remaining] as Number);
             dc.drawText(
                 cx,
-                h * 40 / 100,
+                (h * 40) / 100,
                 Layout.fitFont(
                     dc,
                     countdown,
                     Layout.numberFonts(),
-                    2 * Layout.usableHalfWidth(w, h, h * 40 / 100),
-                    h * 32 / 100
+                    2 * Layout.usableHalfWidth(w, h, (h * 40) / 100),
+                    (h * 32) / 100
                 ),
                 countdown,
                 Graphics.TEXT_JUSTIFY_CENTER
@@ -856,7 +868,7 @@ class MaceClubsView extends WatchUi.View {
             if (_subwindow) {
                 drawMetricRow(
                     dc,
-                    h * 72 / 100,
+                    (h * 72) / 100,
                     Layout.SUBWINDOW_COLUMN_PITCH,
                     [bpmSlotValue, otherValue] as Array<String>,
                     [bpmSlotLabel, otherLabel] as Array<String>
@@ -864,7 +876,7 @@ class MaceClubsView extends WatchUi.View {
             } else {
                 drawMetricRow(
                     dc,
-                    h * 72 / 100,
+                    (h * 72) / 100,
                     Layout.COLUMN_PITCH,
                     [bpmSlotValue, setSwings, hr] as Array<String>,
                     [bpmSlotLabel, setSwingsLabel, "hr"] as Array<String>
@@ -893,7 +905,7 @@ class MaceClubsView extends WatchUi.View {
             mainValue = freeResting ? phaseElapsed : workout.getCurrentSetSwings().toString();
             mainLabel = freeResting
                 ? "SELECT: next set"
-                : (_repTarget > 0 ? Lang.format("swings / $1$", [_repTarget]) : "swings");
+                : _repTarget > 0 ? Lang.format("swings / $1$", [_repTarget]) : "swings";
         }
         // Working a combo, the glanceable value is the current hand and
         // movement (e.g. "L REV MILL"), not the tempo.
@@ -939,26 +951,26 @@ class MaceClubsView extends WatchUi.View {
             // clears the medium font's 27px height - the old 48%/58% stack
             // drew them overlapping.
             dc.drawText(
-                w * 10 / 100,
-                h * 8 / 100,
+                (w * 10) / 100,
+                (h * 8) / 100,
                 Graphics.FONT_TINY,
                 formatSecs(timerMs / 1000),
                 Graphics.TEXT_JUSTIFY_LEFT
             );
             drawPhaseLine(
                 dc,
-                w * 10 / 100,
-                h * 20 / 100,
+                (w * 10) / 100,
+                (h * 20) / 100,
                 Graphics.FONT_TINY,
                 phaseLine,
                 Graphics.TEXT_JUSTIFY_LEFT,
                 !freeResting
             );
-            dc.drawText(cx, h * 36 / 100, Graphics.FONT_MEDIUM, mainValue, Graphics.TEXT_JUSTIFY_CENTER);
-            dc.drawText(cx, h * 52 / 100, Graphics.FONT_TINY, mainLabel, Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(cx, (h * 36) / 100, Graphics.FONT_MEDIUM, mainValue, Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(cx, (h * 52) / 100, Graphics.FONT_TINY, mainLabel, Graphics.TEXT_JUSTIFY_CENTER);
             drawMetricRow(
                 dc,
-                h * 70 / 100,
+                (h * 70) / 100,
                 Layout.SUBWINDOW_FREE_COLUMN_PITCH,
                 [workout.getSets().toString(), otherValue] as Array<String>,
                 ["sets", otherLabel] as Array<String>
@@ -967,7 +979,7 @@ class MaceClubsView extends WatchUi.View {
         }
         dc.drawText(
             cx,
-            h * 6 / 100,
+            (h * 6) / 100,
             Graphics.FONT_TINY,
             formatSecs(timerMs / 1000),
             Graphics.TEXT_JUSTIFY_CENTER
@@ -975,16 +987,16 @@ class MaceClubsView extends WatchUi.View {
         drawPhaseLine(
             dc,
             cx,
-            h * 18 / 100,
+            (h * 18) / 100,
             Graphics.FONT_SMALL,
             phaseLine,
             Graphics.TEXT_JUSTIFY_CENTER,
             !freeResting
         );
-        drawHeadline(dc, h * 32 / 100, h * 68 / 100, mainValue, mainLabel, comboWorking || restPageActive);
+        drawHeadline(dc, (h * 32) / 100, (h * 68) / 100, mainValue, mainLabel, comboWorking || restPageActive);
         drawMetricRow(
             dc,
-            h * 68 / 100,
+            (h * 68) / 100,
             Layout.COLUMN_PITCH,
             [workout.getSets().toString(), setSwings, hr] as Array<String>,
             ["sets", setSwingsLabel, "hr"] as Array<String>
@@ -994,7 +1006,7 @@ class MaceClubsView extends WatchUi.View {
         // routes taps in this band to the rest options menu. Below the metric
         // row and only while free-resting, so it never crowds a work screen.
         if (freeResting && DeviceInput.needsMenuTapTarget()) {
-            var hintY = h * 92 / 100;
+            var hintY = (h * 92) / 100;
             var hint = "TAP options";
             dc.drawText(
                 cx,
@@ -1078,10 +1090,10 @@ class MaceClubsView extends WatchUi.View {
     // bounds on CIQ 4.2+; older Instincts fall back to the family's
     // typical top-right placement.
     private function drawSubwindowMetric(dc as Dc, value as String) as Void {
-        var sx = dc.getWidth() * 82 / 100;
-        var sy = dc.getHeight() * 17 / 100;
-        var sw = dc.getWidth() * 20 / 100;
-        var sh = dc.getHeight() * 20 / 100;
+        var sx = (dc.getWidth() * 82) / 100;
+        var sy = (dc.getHeight() * 17) / 100;
+        var sw = (dc.getWidth() * 20) / 100;
+        var sh = (dc.getHeight() * 20) / 100;
         if (WatchUi has :getSubscreen) {
             var sub = WatchUi.getSubscreen();
             if (sub != null) {
@@ -1093,11 +1105,16 @@ class MaceClubsView extends WatchUi.View {
         }
         // Fill the circle: pick the largest font whose text fits the
         // subwindow, rather than a fixed small one floating in the middle.
-        var fonts = [Graphics.FONT_LARGE, Graphics.FONT_MEDIUM, Graphics.FONT_SMALL, Graphics.FONT_TINY] as Array<Graphics.FontDefinition>;
+        var fonts = [
+            Graphics.FONT_LARGE,
+            Graphics.FONT_MEDIUM,
+            Graphics.FONT_SMALL,
+            Graphics.FONT_TINY
+        ] as Array<Graphics.FontDefinition>;
         var font = Graphics.FONT_TINY;
         for (var i = 0; i < fonts.size(); i++) {
             var dims = dc.getTextDimensions(value, fonts[i]);
-            if (dims[0] <= sw * 90 / 100 && dims[1] <= sh * 95 / 100) {
+            if (dims[0] <= (sw * 90) / 100 && dims[1] <= (sh * 95) / 100) {
                 font = fonts[i];
                 break;
             }

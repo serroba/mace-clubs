@@ -77,7 +77,7 @@ module Startup {
                     overrides++;
                 }
             }
-            preset[:origin] = overrides == 3 ? "Fixed" : (overrides == 0 ? "Custom" : "Mixed");
+            preset[:origin] = overrides == 3 ? "Fixed" : overrides == 0 ? "Custom" : "Mixed";
             preset[:label] = data["label"];
             preset[:equipment] = g[:kind];
             preset[:quantity] = g[:qty];
@@ -168,7 +168,7 @@ module Startup {
         private function line(dc as Dc, y as Number, text as String, emphasis as Boolean) as Void {
             var w = dc.getWidth();
             var h = dc.getHeight();
-            var top = y * h / 100;
+            var top = (y * h) / 100;
             var faces = [
                 emphasis ? Graphics.FONT_MEDIUM : Graphics.FONT_SMALL,
                 Graphics.FONT_TINY,

@@ -41,7 +41,12 @@ module Intervals {
         return set;
     }
 
-    function actionsForTransition(oldPhase as Number, oldSet as Number, phase as Number, set as Number) as Dictionary {
+    function actionsForTransition(
+        oldPhase as Number,
+        oldSet as Number,
+        phase as Number,
+        set as Number
+    ) as Dictionary {
         var setsToAdd = completedSetsInState(phase, set) - completedSetsInState(oldPhase, oldSet);
         if (setsToAdd < 0) {
             setsToAdd = 0;
@@ -107,7 +112,7 @@ module Intervals {
             var set = t / cycle;
             var within = t - set * cycle;
 
-            if (set >= _sets || set == _sets - 1 && within >= _workSecs) {
+            if (set >= _sets || (set == _sets - 1 && within >= _workSecs)) {
                 return {:phase => PHASE_DONE, :set => _sets, :remaining => 0};
             }
             if (within < _workSecs) {
@@ -216,7 +221,9 @@ module Presets {
             if (bpr2 instanceof Number) {
                 b = clamp(bpr2, 0, 16);
             }
-        } catch (e) {}
+        } catch (e) {
+            // An unreadable property keeps the default.
+        }
         return [a, b] as Array<Number>;
     }
 
@@ -251,7 +258,9 @@ module Presets {
             if (rs instanceof Number) {
                 restSeconds = clamp(rs, 0, 59);
             }
-        } catch (e) {}
+        } catch (e) {
+            // An unreadable property keeps the default.
+        }
         var work = clamp(workMinutes * 60 + workSeconds, 10, 3600);
         var rest = clamp(restMinutes * 60 + restSeconds, 0, 3600);
         var pat = phonePattern();

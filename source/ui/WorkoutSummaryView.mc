@@ -266,13 +266,11 @@ class WorkoutSummaryView extends WatchUi.View {
         if (!(WatchUi has :ANALOG_CLOCK_STATE_RESTING) || !(self has :setClockHandPosition)) {
             return;
         }
-        setClockHandPosition(
-            {
-                :clockState => resting
-                    ? WatchUi.ANALOG_CLOCK_STATE_RESTING
-                    : WatchUi.ANALOG_CLOCK_STATE_SYSTEM_TIME
-            }
-        );
+        setClockHandPosition({
+            :clockState => resting
+                ? WatchUi.ANALOG_CLOCK_STATE_RESTING
+                : WatchUi.ANALOG_CLOCK_STATE_SYSTEM_TIME
+        });
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -284,33 +282,33 @@ class WorkoutSummaryView extends WatchUi.View {
         // The subwindow cut-out only reaches the top-right quadrant; shifting
         // just the heading left mirrors the paused screen's fix for the same
         // problem.
-        var headingX = _subwindow ? w * 32 / 100 : cx;
+        var headingX = _subwindow ? (w * 32) / 100 : cx;
 
         var lines = currentLines();
 
-        dc.drawText(headingX, h * 18 / 100, Graphics.FONT_MEDIUM, lines[0], Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(headingX, (h * 18) / 100, Graphics.FONT_MEDIUM, lines[0], Graphics.TEXT_JUSTIFY_CENTER);
         if (kindAt(_page) == PAGE_SET_CHART) {
             drawSetChart(dc, w, h);
         }
         if (!lines[1].equals("")) {
-            dc.drawText(cx, h * 38 / 100, Graphics.FONT_SMALL, lines[1], Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(cx, (h * 38) / 100, Graphics.FONT_SMALL, lines[1], Graphics.TEXT_JUSTIFY_CENTER);
         }
         if (!lines[2].equals("")) {
-            dc.drawText(cx, h * 50 / 100, Graphics.FONT_TINY, lines[2], Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(cx, (h * 50) / 100, Graphics.FONT_TINY, lines[2], Graphics.TEXT_JUSTIFY_CENTER);
         }
         if (!lines[3].equals("")) {
-            dc.drawText(cx, h * 61 / 100, Graphics.FONT_TINY, lines[3], Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(cx, (h * 61) / 100, Graphics.FONT_TINY, lines[3], Graphics.TEXT_JUSTIFY_CENTER);
         }
         dc.drawText(
             cx,
-            h * 79 / 100,
+            (h * 79) / 100,
             Graphics.FONT_XTINY,
             // The same hint fix as CustomWorkoutEditor's: this said "UP/DOWN"
             // on watches with no UP/DOWN keys, where paging is a swipe.
             Lang.format("$1$ $2$/$3$", [DeviceInput.pageLabel(), _page + 1, totalPages()]),
             Graphics.TEXT_JUSTIFY_CENTER
         );
-        dc.drawText(cx, h * 89 / 100, Graphics.FONT_XTINY, "BACK exit", Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(cx, (h * 89) / 100, Graphics.FONT_XTINY, "BACK exit", Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     /**
@@ -338,11 +336,11 @@ class WorkoutSummaryView extends WatchUi.View {
         if (sets <= 0 || peak <= 0) {
             return;
         }
-        var base = h * CHART_BASE_PERCENT / 100;
-        var top = h * CHART_TOP_PERCENT / 100;
+        var base = (h * CHART_BASE_PERCENT) / 100;
+        var top = (h * CHART_TOP_PERCENT) / 100;
         var full = base - top;
         var half = Layout.usableHalfWidth(w, h, base);
-        var span = half * 2 * 84 / 100;
+        var span = (half * 2 * 84) / 100;
         var left = w / 2 - span / 2;
         var slot = span / sets;
         // A gap between bars until there is no room for one; past about
@@ -357,7 +355,7 @@ class WorkoutSummaryView extends WatchUi.View {
             var swings = setSwings(i);
             // An uncounted set is a floor-height stub rather than a gap, so
             // the run of sets stays readable as a run.
-            var barHeight = swings <= 0 ? 1 : full * swings / peak;
+            var barHeight = swings <= 0 ? 1 : (full * swings) / peak;
             if (barHeight < 1) {
                 barHeight = 1;
             }

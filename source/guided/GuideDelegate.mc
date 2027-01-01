@@ -53,7 +53,7 @@ module Startup {
         }
 
         private function page(dir as Number) as Boolean {
-            if (_guide.reviewing || _guide.guided() && !_guide.paused && _guide.isResting()) {
+            if (_guide.reviewing || (_guide.guided() && !_guide.paused && _guide.isResting())) {
                 _guide.turn(dir);
             } else if (_guide.browsing && !_guide.isStarting() && !_guide.workout.isStarted()) {
                 _guide.browse(dir);

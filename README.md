@@ -7,7 +7,7 @@
 [![Memory headroom](https://img.shields.io/badge/memory_headroom-21_watches_recorded-C08A3E)](tools/memory-baselines.json)
 [![TypeScript coverage](https://img.shields.io/badge/TypeScript_line_coverage-%E2%89%A575%25-C08A3E)](.github/workflows/ci.yml)
 [![Monkey C coverage](https://img.shields.io/badge/Monkey_C_function_coverage-%E2%89%A574%25-C08A3E)](.github/workflows/ci.yml)
-[![Lint rules](https://img.shields.io/badge/lint_rules-11-C08A3E)](https://github.com/bombsimon/monkey-c-rs)
+[![Lint rules](https://img.shields.io/badge/lint_rules-26-C08A3E)](https://github.com/bombsimon/rafiki)
 [![Release](https://img.shields.io/github/v/release/serroba/mace-clubs?color=C08A3E)](https://github.com/serroba/mace-clubs/releases)
 [![License](https://img.shields.io/github/license/serroba/mace-clubs?color=C08A3E)](LICENSE)
 
@@ -199,7 +199,7 @@ layer is verified in the simulator, not by unit tests.
 The Makefile generates an ignored local developer key when `developer_key.der` is
 absent. It discovers a working Java runtime, finds `monkeyc` and `monkeydo` from
 `PATH` or Garmin SDK Manager's `current-sdk.cfg`, and finds `rafiki` in either
-`PATH` or `~/.cargo/bin`. This keeps `make check`
+`PATH`, `~/.cargo/bin` or Homebrew's `bin`. This keeps `make check`
 working in non-interactive shells that have not loaded your shell profile.
 Override `DEVICE`, `DEVELOPER_KEY`, `JAVA`, `MONKEYC`, `MONKEYDO`, or
 `RAFIKI` when needed.
@@ -239,21 +239,35 @@ workout remains the final check for live sensor behavior.
 
 ### Formatting and linting
 
-Source is formatted and linted by [rafiki](https://github.com/bombsimon/monkey-c-rs),
-which is the whole monkey-c-rs toolchain in one binary:
+Source is formatted and linted by [rafiki](https://github.com/bombsimon/rafiki),
+a single binary that also measures coverage. Install it with Homebrew:
 
 ```sh
-cargo install --git https://github.com/bombsimon/monkey-c-rs rafiki
+brew install bombsimon/tap/rafiki
+```
 
+Or with the install script on macOS and Linux, which puts it in `~/.cargo/bin`:
+
+```sh
+curl -LsSf https://github.com/bombsimon/rafiki/releases/download/<version>/rafiki-installer.sh | sh
+```
+
+CI pins `<version>` as `RAFIKI_VERSION` in [`ci.yml`](.github/workflows/ci.yml).
+Use the same one, since formatting and lint rules can change between versions.
+Homebrew always installs the latest. See rafiki's
+[getting started guide](https://bombsimon.github.io/rafiki/getting-started/) for
+Windows, building from source and editor integration.
+
+```sh
 rafiki fmt source          # format in place
 rafiki lint source         # report violations
 rafiki lint --fix source   # apply the machine-applicable ones
 ```
 
-CI enforces `fmt --check` and `lint`, pinned to a revision in `ci.yml`.
-`--fix` is worth reading before trusting: `bool-comparison` will rewrite
-`x != true` to `!x`, which is wrong when `x` is a nullable dictionary lookup
-rather than a Boolean.
+CI enforces `fmt --check` and `lint`. `--fix` only applies fixes that keep the
+behaviour, so read the diff if you add `--unsafe-fixes`: `bool-comparison` will
+then rewrite `x == false` to `!x`, which is wrong when `x` is a nullable
+dictionary lookup rather than a Boolean.
 
 ### Releases
 
