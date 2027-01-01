@@ -7,7 +7,7 @@ env:
   # bombsimon/rafiki release, shared by the lint and coverage jobs so they
   # cannot drift apart. Bump deliberately: formatting and the default lint
   # rules can change between versions.
-  RAFIKI_VERSION: "0.4.4"
+  RAFIKI_VERSION: "0.4.5"
   # The floor the Monkey C function-coverage badge quotes, enforced below.
   # rafiki has no --fail-under of its own, so the gate lives here; the badge
   # would otherwise promise something nothing checks.
