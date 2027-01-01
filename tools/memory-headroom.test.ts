@@ -17,6 +17,10 @@ import {
     AT_RISK_LIMIT_BYTES,
     compareWithBaseline,
     headroom,
+    hasCompletePeakLine,
+    failureDiagnostic,
+    measureWithRetry,
+    shouldRetry,
     notableDropBytes,
     CRITICAL_FREE_BYTES,
     describe as describeReading,
@@ -68,10 +72,28 @@ void describe("verdicts", () => {
         assert.equal(headroom(reading({ freeAtPeak: null })), 7296);
     });
 
-    it("fails a device that never reported", () => {
-        // The Instinct 2's actual failure. No number comes back at all,
-        // which must not read as "no problem found".
-        assert.equal(isCritical(reading({ freeAtReady: null, freeAtPeak: null })), true);
+    it("fails an unmeasured device without diagnosing it as a memory failure", () => {
+        const missed = reading({ freeAtReady: null, freeAtPeak: null });
+        assert.equal(isCritical(missed), false);
+        assert.equal(couldNotMeasure(missed), true);
+        assert.equal(shouldRetry(missed), true);
+        assert.match(failureDiagnostic(missed) ?? "", /Headroom was not established/);
+        assert.doesNotMatch(failureDiagnostic(missed) ?? "", /Compile something out/);
+    });
+
+    it("does not pass a ready-only reading from the current peak probe", () => {
+        const partial = reading({ freeAtPeak: null });
+        assert.equal(couldNotMeasure(partial), true);
+        assert.equal(shouldRetry(partial), true);
+        assert.match(failureDiagnostic(partial) ?? "", /no settings-peak MEMPROBE reading/);
+        assert.equal(compareWithBaseline(partial, 20_000), null);
+        assert.equal(isNotableDrop(partial, 20_000), false);
+    });
+
+    it("does not retry a measured below-floor reading even when the peak is missing", () => {
+        const critical = reading({ freeAtReady: CRITICAL_FREE_BYTES - 1, freeAtPeak: null });
+        assert.equal(isCritical(critical), true);
+        assert.equal(shouldRetry(critical), false);
     });
 
     it("does not call an unreachable simulator a device that cannot hold the app", () => {
@@ -89,20 +111,27 @@ void describe("verdicts", () => {
         // whether it goes red.
         const lost = reading({ freeAtReady: null, freeAtPeak: null, failure: "did not build\nsomething" });
         assert.equal(couldNotMeasure(lost), true);
+        assert.equal(shouldRetry(lost), false);
+        assert.match(failureDiagnostic(lost) ?? "", /did not build/);
     });
 
     it("fails a device that crashed", () => {
         // Out of memory is a real verdict about the device, not a failed
         // measurement, so it stays critical.
-        const oom = reading({ failure: "ran out of memory before its first screen" });
+        const oom = reading({ failure: "ran out of memory during the memory probe" });
         assert.equal(couldNotMeasure(oom), false);
         assert.equal(isCritical(oom), true);
+        assert.equal(shouldRetry(oom), false);
+        assert.match(failureDiagnostic(oom) ?? "", /ran out of memory/);
     });
 
     it("fails a device down to its last few hundred bytes", () => {
         assert.equal(isCritical(reading({ freeAtPeak: CRITICAL_FREE_BYTES - 1 })), true);
         // And is not fooled by a comfortable first screen above it.
-        assert.equal(isCritical(reading({ freeAtReady: 30_000, freeAtPeak: CRITICAL_FREE_BYTES - 1 })), true);
+        const critical = reading({ freeAtReady: 30_000, freeAtPeak: CRITICAL_FREE_BYTES - 1 });
+        assert.equal(isCritical(critical), true);
+        assert.equal(shouldRetry(critical), false);
+        assert.match(failureDiagnostic(critical) ?? "", /1023 bytes free/);
     });
 
     it("passes the Instinct 2 as it ships today", () => {
@@ -111,12 +140,86 @@ void describe("verdicts", () => {
         // on main and nobody keeps it.
         assert.equal(isCritical(reading()), false);
         assert.equal(isTight(reading()), true);
+        assert.equal(failureDiagnostic(reading()), null);
     });
 
     it("says nothing about a device with room", () => {
         const roomy = reading({ device: "fenix7", freeAtReady: 710056, freeAtPeak: 700000, totalMemory: 782336 });
         assert.equal(isCritical(roomy), false);
         assert.equal(isTight(roomy), false);
+    });
+});
+
+void describe("streaming probe output", () => {
+    it("waits for the last byte and newline of the peak reading", () => {
+        const partial = "MEMPROBE peak total=782336 used=81560 free=700";
+        assert.equal(hasCompletePeakLine(partial), false);
+        assert.equal(hasCompletePeakLine(partial + "776"), false);
+        assert.equal(hasCompletePeakLine(partial + "776\n"), true);
+        assert.equal(hasCompletePeakLine(partial + "776\r\n"), true);
+    });
+});
+
+void describe("measureWithRetry", () => {
+    const missing = reading({ device: "venu441mm", freeAtReady: null, freeAtPeak: null });
+    const healthy = reading({ device: "venu441mm", freeAtReady: 708_608, freeAtPeak: 700_776, totalMemory: 782_336 });
+
+    async function run(first: Reading, second: Reading): Promise<{
+        attempts: number;
+        restarts: number;
+        warnings: string[];
+        result: Reading;
+    }> {
+        let attempts = 0;
+        let restarts = 0;
+        const warnings: string[] = [];
+        const result = await measureWithRetry(
+            async () => Promise.resolve(attempts++ === 0 ? first : second),
+            () => {
+                restarts++;
+            },
+            (message) => {
+                warnings.push(message);
+            },
+        );
+        return { attempts, restarts, warnings, result };
+    }
+
+    it("retries a missing first-screen report exactly once in a fresh simulator", async () => {
+        const recovered = await run(missing, healthy);
+        assert.equal(recovered.attempts, 2);
+        assert.equal(recovered.restarts, 1);
+        assert.match(recovered.warnings[0] ?? "", /venu441mm.*no first-screen.*retrying once/);
+        assert.equal(recovered.result, healthy);
+        assert.equal(failureDiagnostic(recovered.result), null);
+    });
+
+    it("still fails if the fresh simulator also reports nothing", async () => {
+        const missed = await run(missing, missing);
+        assert.equal(missed.attempts, 2);
+        assert.equal(missed.restarts, 1);
+        assert.match(failureDiagnostic(missed.result) ?? "", /Headroom was not established/);
+    });
+
+    it("retains the one retry for a simulator connection failure", async () => {
+        const missed = reading({ failure: "the simulator was not reachable", freeAtReady: null, freeAtPeak: null });
+        const recovered = await run(missed, healthy);
+        assert.equal(recovered.attempts, 2);
+        assert.equal(recovered.restarts, 1);
+    });
+
+    it("does not restart for successful, explicit OOM, low-headroom or compiler results", async () => {
+        for (const first of [
+            healthy,
+            reading({ failure: "ran out of memory during the memory probe" }),
+            reading({ freeAtPeak: CRITICAL_FREE_BYTES - 1 }),
+            reading({ failure: "did not build: missing compiler", freeAtReady: null, freeAtPeak: null }),
+        ]) {
+            const result = await run(first, healthy);
+            assert.equal(result.attempts, 1);
+            assert.equal(result.restarts, 0);
+            assert.equal(result.result, first);
+        }
     });
 });
 
@@ -158,7 +261,7 @@ void describe("describe", () => {
     });
 
     it("says the app never got there, rather than printing a zero", () => {
-        assert.match(describeReading(reading({ freeAtReady: null, freeAtPeak: null })), /did not reach its first screen/);
+        assert.match(describeReading(reading({ freeAtReady: null, freeAtPeak: null })), /no first-screen MEMPROBE reading/);
     });
 
     it("gives the number against the device's own total", () => {

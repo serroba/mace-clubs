@@ -13,9 +13,9 @@
 //
 //     node --experimental-strip-types tools/memory-headroom.ts instinct2 fenix5
 //
-// Exits non-zero when a device is below MINIMUM_FREE_BYTES, or when the app
-// crashed before it could report - which is the failure this exists to catch,
-// and reads as "no MEMPROBE line" rather than as a number.
+// Exits non-zero on measured low headroom, explicit out-of-memory or an
+// incomplete measurement. A missing MEMPROBE line is not itself evidence
+// that the watch ran out of memory.
 
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -68,6 +68,9 @@ export const COMFORTABLE_FREE_BYTES = 4 * 1024;
 /** Long enough for a cold simulator to load an app and print two lines. */
 const LAUNCH_TIMEOUT_MS = 45_000;
 
+const OUT_OF_MEMORY = "ran out of memory during the memory probe";
+const SIMULATOR_UNREACHABLE = "the simulator was not reachable";
+
 /**
  * The tier worth checking on every pull request.
  *
@@ -116,7 +119,7 @@ export interface Reading {
     readonly freeAtReady: number | null;
     /** Free bytes with the settings menu built on top of that - the most the
      * app is known to hold at once. Null for a build whose probe predates
-     * this stage. See headroom(). */
+     * this stage, or when the probe did not complete. See headroom(). */
     readonly freeAtPeak: number | null;
     readonly totalMemory: number | null;
     readonly failure: string | null;
@@ -130,6 +133,11 @@ export function parseProbe(output: string, stage: string): { total: number; used
         return null;
     }
     return { total: Number(match[1]), used: Number(match[2]), free: Number(match[3]) };
+}
+
+/** A streaming chunk can end halfway through the final number. Wait for println's newline. */
+export function hasCompletePeakLine(output: string): boolean {
+    return /MEMPROBE peak total=\d+ used=\d+ free=\d+\r?\n/.test(output);
 }
 
 /**
@@ -161,12 +169,12 @@ export function describe(reading: Reading): string {
         return `${reading.device}: ${reading.failure}`;
     }
     if (reading.freeAtReady === null) {
-        return `${reading.device}: never reported - the app did not reach its first screen`;
+        return `${reading.device}: no first-screen MEMPROBE reading`;
     }
     const total = reading.totalMemory === null ? "" : ` of ${kb(reading.totalMemory)}`;
     const first = `${reading.device}: ${kb(reading.freeAtReady)} free${total} once the first screen exists`;
     if (reading.freeAtPeak === null) {
-        return first;
+        return `${first}; no settings-peak MEMPROBE reading`;
     }
     // Bytes rather than KB for the peak: this is the tight one, and "2KB"
     // would hide the difference between 2,000 bytes and 2,800 - which on
@@ -175,8 +183,8 @@ export function describe(reading: Reading): string {
 }
 
 /**
- * The run did not get a number, for a reason that is nothing to do with the
- * app's memory.
+ * The run did not establish a verdict about the app's memory. An incomplete
+ * report can be a real app crash, but it is not evidence of a capacity problem.
  *
  * Worth its own verdict because the first nightly over all 120 devices
  * reported five watches as "cannot hold the app" when the simulator had died
@@ -186,10 +194,20 @@ export function describe(reading: Reading): string {
  * as fine.
  */
 export function couldNotMeasure(reading: Reading): boolean {
-    return reading.failure === "the simulator was not reachable" || reading.failure?.startsWith("did not build") === true;
+    if (reading.failure !== null) {
+        return reading.failure !== OUT_OF_MEMORY;
+    }
+    // A partial reading below the floor is still evidence of insufficient
+    // headroom. Otherwise both stages must report before we can pass the
+    // current probe build: ready alone says nothing about the settings peak.
+    const free = headroom(reading);
+    return (
+        (reading.freeAtReady === null || reading.freeAtPeak === null) &&
+        (free === null || free >= CRITICAL_FREE_BYTES)
+    );
 }
 
-/** Failing: crashed, never reported, or down to the last few KB. */
+/** A positive memory failure: an explicit OOM or a reading below the floor. */
 export function isCritical(reading: Reading): boolean {
     if (couldNotMeasure(reading)) {
         return false;
@@ -219,7 +237,7 @@ export function loadBaselines(): Map<string, number> {
 /** How this reading compares with what was recorded, in words. */
 export function compareWithBaseline(reading: Reading, baseline: number | undefined): string | null {
     const free = headroom(reading);
-    if (baseline === undefined || free === null) {
+    if (couldNotMeasure(reading) || baseline === undefined || free === null) {
         return null;
     }
     const delta = free - baseline;
@@ -249,7 +267,7 @@ export function notableDropBytes(baseline: number): number {
 
 export function isNotableDrop(reading: Reading, baseline: number | undefined): boolean {
     const free = headroom(reading);
-    if (baseline === undefined || free === null) {
+    if (couldNotMeasure(reading) || baseline === undefined || free === null) {
         return false;
     }
     return baseline - free >= notableDropBytes(baseline);
@@ -258,7 +276,7 @@ export function isNotableDrop(reading: Reading, baseline: number | undefined): b
 /** Working, but with less room than anything else on the shelf. */
 export function isTight(reading: Reading): boolean {
     const free = headroom(reading);
-    return !isCritical(reading) && free !== null && free < COMFORTABLE_FREE_BYTES;
+    return !couldNotMeasure(reading) && !isCritical(reading) && free !== null && free < COMFORTABLE_FREE_BYTES;
 }
 
 /** Stops a simulator that is running but not answering, so ensureSimulator()
@@ -324,10 +342,9 @@ function ensureSimulator(): void {
 /**
  * One device: build with the probe in, run it, read what it printed.
  *
- * Stops as soon as the app has said what it came to say. monkeydo stays
- * attached for as long as the app runs, so waiting for it to exit costs a
- * timeout per device - 63 seconds each, or two hours across the manifest,
- * for a number that arrives in the first ten. Killing it at the "ready" line
+ * Stops as soon as the app has printed the complete peak reading. monkeydo
+ * stays attached for as long as the app runs, so waiting for it to exit costs
+ * a timeout per device. Killing it after the peak line
  * is what makes checking every device we claim to support affordable.
  */
 async function measure(
@@ -344,7 +361,8 @@ async function measure(
         { cwd: REPO_ROOT, encoding: "utf8" },
     );
     if (build.status !== 0) {
-        return { device, freeAtReady: null, freeAtPeak: null, totalMemory: null, failure: `did not build\n${build.stderr}` };
+        const detail = build.error?.message ?? build.stderr.trim();
+        return { device, freeAtReady: null, freeAtPeak: null, totalMemory: null, failure: `did not build: ${detail}` };
     }
 
     const output = await new Promise<string>((resolve) => {
@@ -376,25 +394,35 @@ async function measure(
         const read = (chunk: Buffer): void => {
             seen += chunk.toString("utf8");
             // Everything worth knowing is decided by one of these three.
-            if (/MEMPROBE peak|Out Of Memory|Unable to connect/i.test(seen)) {
+            if (hasCompletePeakLine(seen) || /Out Of Memory|Unable to connect/i.test(seen)) {
                 finish();
             }
         };
         child.stdout.on("data", read);
         child.stderr.on("data", read);
-        child.on("error", finish);
-        child.on("exit", finish);
+        child.on("error", (error) => {
+            seen += `\nmonkeydo error: ${error.message}`;
+            finish();
+        });
+        // exit can precede the final buffered stdout data; close drains it.
+        child.on("close", finish);
     });
 
     if (/Unable to connect/i.test(output)) {
-        return { device, freeAtReady: null, freeAtPeak: null, totalMemory: null, failure: "the simulator was not reachable" };
+        return { device, freeAtReady: null, freeAtPeak: null, totalMemory: null, failure: SIMULATOR_UNREACHABLE };
     }
     if (/Out Of Memory/i.test(output)) {
-        return { device, freeAtReady: null, freeAtPeak: null, totalMemory: null, failure: "ran out of memory before its first screen" };
+        return { device, freeAtReady: null, freeAtPeak: null, totalMemory: null, failure: OUT_OF_MEMORY };
     }
     const ready = parseProbe(output, "ready");
     const entry = parseProbe(output, "entry");
     const peak = parseProbe(output, "peak");
+    if (ready === null || peak === null) {
+        // Keep the last bit of simulator output in the job log. No probe
+        // line alone cannot explain whether startup or the simulator failed.
+        const tail = output.trim().slice(-500);
+        console.warn(`${device}: incomplete probe output: ${tail === "" ? "(empty)" : tail}`);
+    }
     return {
         device,
         freeAtReady: ready?.free ?? null,
@@ -402,6 +430,49 @@ async function measure(
         totalMemory: ready?.total ?? entry?.total ?? null,
         failure: null,
     };
+}
+
+/**
+ * Only an inconclusive launch is retryable. Never retry a positive memory
+ * failure (which could otherwise be hidden by a healthy second run), nor a
+ * failed compiler invocation, which restarting the simulator cannot fix.
+ */
+export function shouldRetry(reading: Reading): boolean {
+    return couldNotMeasure(reading) && (reading.failure === null || reading.failure === SIMULATOR_UNREACHABLE);
+}
+
+/** Keep the initial failure visible and allow at most one fresh simulator. */
+export async function measureWithRetry(
+    measureOnce: () => Promise<Reading>,
+    restart: () => void,
+    warn: (message: string) => void,
+): Promise<Reading> {
+    const first = await measureOnce();
+    if (!shouldRetry(first)) {
+        return first;
+    }
+    warn(`::warning::${describe(first)}; restarting the simulator and retrying once`);
+    restart();
+    return measureOnce();
+}
+
+/** The annotation must explain what the check established, not guess why it failed. */
+export function failureDiagnostic(reading: Reading): string | null {
+    if (isCritical(reading)) {
+        const detail =
+            reading.failure ?? `only ${String(headroom(reading))} bytes free (floor ${String(CRITICAL_FREE_BYTES)})`;
+        return (
+            `::error::${reading.device} has a memory failure: ${detail}. Investigate before changing the reduced build; ` +
+            "see tools/reduced-devices.ts."
+        );
+    }
+    if (couldNotMeasure(reading)) {
+        return (
+            `::error::${describe(reading)}. Headroom was not established. Investigate or rerun; ` +
+            "a missing measurement must not pass, and does not establish that a device cannot hold the app."
+        );
+    }
+    return null;
 }
 
 /**
@@ -472,19 +543,16 @@ async function main(): Promise<void> {
 
     const readings: Reading[] = [];
     for (const device of devices) {
-        let reading = await measure(device, monkeyc, monkeydo, key, outDir);
-        // The simulator is not a reliable process, and one that dies partway
-        // through takes the rest of the run with it: the first nightly over
-        // all 120 devices measured ten in a shard, lost the simulator, and
-        // reported the remaining five as unreachable. Bring it back and give
-        // the device one more go rather than writing off everything after
-        // the crash.
-        if (reading.failure === "the simulator was not reachable") {
-            console.warn(`::warning::the simulator was gone at ${device} - restarting it and retrying once`);
-            killSimulator();
-            ensureSimulator();
-            reading = await measure(device, monkeyc, monkeydo, key, outDir);
-        }
+        const reading = await measureWithRetry(
+            async () => measure(device, monkeyc, monkeydo, key, outDir),
+            () => {
+                killSimulator();
+                ensureSimulator();
+            },
+            (message) => {
+                console.warn(message);
+            },
+        );
         readings.push(reading);
     }
     const baselines = loadBaselines();
@@ -493,7 +561,8 @@ async function main(): Promise<void> {
         console.log(drift === null ? describe(reading) : `${describe(reading)} (${drift})`);
     }
 
-    if (record) {
+    const failures = readings.map(failureDiagnostic).filter((message) => message !== null);
+    if (record && failures.length === 0) {
         // Every device keeps its recorded figure and this run's devices
         // replace theirs, then the whole thing is written in device order -
         // sorted once, at the end, so the file's diff shows what changed
@@ -531,26 +600,10 @@ async function main(): Promise<void> {
                 "at its peak. It works, but there is not much room for the next thing added.",
         );
     }
-    const failures = readings.filter(isCritical);
-    const unmeasured = readings.filter(couldNotMeasure);
+    for (const message of failures) {
+        console.error(message);
+    }
     if (failures.length > 0) {
-        console.error("");
-        for (const reading of failures) {
-            console.error(
-                `::error::${reading.device} cannot hold the app. This is what shipped on the Instinct 2 for ` +
-                    "four months: it compiled, and it could not start. Compile something out for this device " +
-                    "in the jungles - see tools/reduced-devices.ts for how the reduced build is chosen.",
-            );
-        }
-    }
-    for (const reading of unmeasured) {
-        console.error(
-            `::error::${reading.device} was not measured: ${reading.failure ?? "unknown"}. That is this run ` +
-                "failing, not the device - rerun it. It is still an error, because a device nobody measured " +
-                "must not read as a device that passed.",
-        );
-    }
-    if (failures.length > 0 || unmeasured.length > 0) {
         process.exitCode = 1;
         return;
     }

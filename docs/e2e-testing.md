@@ -296,8 +296,9 @@ build that has it, `monkey.probe.jungle`. The numbers are not close:
 
 So the pull-request check covers everything at or below 128KB - the tier where
 the answer can change - and a nightly run covers all 120, which is what
-catches that reasoning being wrong. A device that crashes or drops under 1KB
-fails; under 4KB warns, which nothing currently does.
+catches that reasoning being wrong. Explicit out-of-memory, a missing probe
+measurement, or a reading under 1KB fails; under 4KB warns, which nothing
+currently does.
 
 Those figures come from `tools/memory-baselines.json`, which `make
 memory-headroom-record` writes. It is the file to read for what main measures
@@ -377,8 +378,19 @@ watches as *"cannot hold the app"*. A measurement failure reported as a
 product failure is precisely the lie this check exists to prevent. Those are
 now separate verdicts: both fail the run, because a device nobody measured
 must never read as a device that passed, but they no longer say the same
-thing. And a device that comes back unreachable now restarts the simulator
-and retries once, rather than one crash writing off the rest of the shard.
+thing. An unreachable simulator or an incomplete first-screen/settings-peak report
+now restarts the simulator and retries once, retaining the first failure in
+the log. Explicit out-of-memory or a measured reading below the floor never
+retries. A second missing report still fails the run. The probe needs both
+readings to pass; a missing report is not by itself a capacity diagnosis.
+
+For #197, the December 2 and 3, 2026 nightlies flagged Venu 4 41mm and
+45mm respectively for missing first-screen reports. Each reported about 692KB
+free of 764KB on a different run of the same commit, so the missing reports
+did not establish that either watch had insufficient memory. To check just
+these cases on a Connect IQ SDK installation with both devices, use
+`make memory-headroom DEVICES="venu441mm venu445mm"`. See the failing
+probe's log before changing a device's build.
 
 **What this does not cover.** It measures the *probe* build, which carries
 the probe, not the `.prg` that ships. #188's own regression lived only in the
