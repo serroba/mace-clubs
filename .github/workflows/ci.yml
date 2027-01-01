@@ -171,6 +171,8 @@ jobs:
         run: rafiki fmt --check source
       - name: Lint
         run: rafiki lint source
+      - name: Check coverage instrumentation scope
+        run: bash tools/check_coverage_scope.sh
 
   garmin-resources:
     name: Validate Garmin resource contract
@@ -412,7 +414,8 @@ jobs:
           # retrying those would turn a real regression into an intermittent
           # one.
           for attempt in 1 2 3; do
-            if xvfb-run -a rafiki coverage test -d instinct3solar45mm -y /tmp/key.der \
+            if xvfb-run -a bash tools/rafiki-coverage.sh instinct3solar45mm rafiki test \
+                -y /tmp/key.der \
                 --start-simulator --simulator-boot-time 10 -- -l 3; then
               break
             fi
