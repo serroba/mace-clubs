@@ -85,7 +85,7 @@ jobs:
             tools/memory-headroom.ts "${mine[@]}" --devices-dir=/root/.Garmin/ConnectIQ/Devices
 
   report:
-    name: Say so if a watch cannot hold the app
+    name: Report failed headroom measurements
     needs: headroom
     if: failure() && github.event_name == 'schedule'
     runs-on: ubuntu-latest
@@ -94,17 +94,17 @@ jobs:
       # the same trap as a permanently-red matrix job. An issue has an owner.
       #
       # One issue, though, however long the failure lasts. This ran nightly
-      # and created unconditionally, so a device that cannot hold the app -
-      # which is a state that persists until someone changes a jungle - would
-      # have filed a fresh identical issue every morning. A tracker with seven
-      # copies of the same report is the same problem as a permanently-red
+      # and created unconditionally, so a persistent headroom or measurement
+      # failure would have filed a fresh identical issue every morning. A
+      # tracker with seven copies of the same report is the same problem as a permanently-red
       # job: the signal is there and nobody can see it. So the first failure
       # opens an issue and every one after it adds a line to that issue.
       - name: Open or update the issue
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          TITLE: A watch cannot hold the app
+          TITLE: Nightly watch headroom check failed
+          LEGACY_TITLE: A watch cannot hold the app
         run: |
           # Written to a file rather than inlined: the body was a multi-line
           # shell string whose continuation lines carried the YAML block's own
@@ -113,25 +113,34 @@ jobs:
           cat > /tmp/body.md <<EOF
           The nightly headroom run failed: $RUN_URL
 
-          One of the 120 devices in the manifest either crashed before drawing
-          its first screen or is down to its last few KB. That is the state the
-          app shipped in on the Instinct 2 for four months.
+          At least one manifest device did not pass its headroom check. The
+          failing shard's log distinguishes a measured memory failure (out of
+          memory or below the floor) from an incomplete measurement (for
+          example, a missing probe reading or unavailable simulator).
 
-          The failing shard's log names the device. See docs/e2e-testing.md and
-          tools/reduced-devices.ts for how a device is moved to the reduced
-          build.
+          Investigate missing measurements and rerun before changing a device's
+          features. Use docs/e2e-testing.md and tools/reduced-devices.ts to
+          investigate a confirmed memory failure.
           EOF
           # A `--search` match is fuzzy, so the title is compared exactly
           # afterwards - reopening the right issue matters more here than
           # finding one quickly, and a near-miss would file a duplicate while
           # looking like it had not.
-          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label bug \
-            --search "$TITLE in:title" --json number,title \
-            --jq "[.[] | select(.title == \"$TITLE\")] | first | .number // empty")
+          find_issue() {
+            gh issue list --repo "$GITHUB_REPOSITORY" --state open --label bug \
+              --search "$1 in:title" --json number,title \
+              --jq "[.[] | select(.title == \"$1\")] | first | .number // empty"
+          }
+          existing=$(find_issue "$TITLE")
+          # Reuse an existing report under its former title, rather than
+          # opening a second issue for the same nightly.
+          if [ -z "$existing" ]; then
+            existing=$(find_issue "$LEGACY_TITLE")
+          fi
           if [ -n "$existing" ]; then
             echo "still failing - adding to issue #$existing"
             gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" \
-              --body "Still failing as of tonight's run: $RUN_URL"
+              --body "Headroom check failed in tonight's run: $RUN_URL. Check the shard log for measured memory failure versus incomplete measurement before changing device features."
           else
             gh issue create --repo "$GITHUB_REPOSITORY" \
               --title "$TITLE" --body-file /tmp/body.md --label "bug"
